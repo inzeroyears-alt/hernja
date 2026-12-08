@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#DDD0AB">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Заметки</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oswald:wght@400;500;600;700&display=block">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{--bg:#E8DEC2;--panel:#DDD0AB;--ink:#231810;--sub:#B5A47F;--acc:#D9622B;--red:#A8281E;--green:#2F5D3A;--onacc:#231810;
+  background:#CDBF98;color:var(--ink);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:14px;-webkit-tap-highlight-color:transparent}
+body.dark{--bg:#1B1611;--panel:#2A2319;--ink:#ECDFC0;--sub:#4A3F2D;background:#0F0C09}
+body.tempad{display:flex;align-items:center;justify-content:center}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+input,textarea{background:transparent;border:0;outline:0;width:100%;padding:0;resize:none;border-radius:0}
+select{background:var(--bg);border:1.5px solid var(--bd);border-radius:0;outline:0;padding:3px 6px}
+.osw{font-family:'Oswald',sans-serif}
+.up{text-transform:uppercase;letter-spacing:.06em}
+.shell{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--bg);margin:0 auto;position:relative;overflow:hidden;width:100%}
+.shell.tempad{max-width:430px;height:min(100dvh,900px);border:3px solid var(--bd);box-shadow:8px 8px 0 var(--shd)}
+.top{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:2px solid var(--bd);background:var(--panel);flex-wrap:wrap;flex-shrink:0}
+.brand{font-family:'Oswald';font-weight:600;letter-spacing:.1em;font-size:13px;text-transform:uppercase;margin-right:auto;white-space:nowrap}
+.brand b{color:var(--acc)}
+.tbtn{border:1.5px solid var(--bd);padding:3px 8px;font-family:'Oswald';font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--bg);white-space:nowrap}
+.tbtn:hover,.tbtn.on{background:var(--acc);color:var(--onacc)}
+.stage{flex:1;min-height:0;position:relative;display:flex;overflow:hidden}
+#side{width:272px;flex-shrink:0;border-right:2px solid var(--bd);background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
+.shell.nosidebar:not(.tempad) #side{display:none}
+.tempad #side{position:absolute;z-index:30;top:0;bottom:0;left:0;width:82%;transform:translateX(-104%);transition:transform .18s;box-shadow:4px 0 0 var(--shd)}
+.tempad.drawer #side{transform:none}
+#bg{display:none}
+.tempad.drawer #bg{display:block;position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:25}
+#main{flex:1;min-width:0;overflow-y:auto;position:relative}
+.page{max-width:900px;margin:0 auto;padding:0 28px 140px 58px}
+.tempad .page{padding:0 14px 100px}
+.cover{height:150px;position:relative;border-bottom:2px solid var(--bd)}
+.cover .badge{position:absolute;left:12px;bottom:10px;background:#231810;color:#E8DEC2;font-family:'Oswald';font-size:10px;letter-spacing:.14em;padding:2px 8px}
+.side-sec{font-family:'Oswald';font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;padding:12px 10px 4px;display:flex;justify-content:space-between;align-items:center}
+.nav{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px;cursor:pointer;width:100%;text-align:left}
+.nav:hover{background:var(--bg)}
+.nav.on,.row.on{background:var(--acc);color:var(--onacc);font-weight:600}
+.nav .cnt{margin-left:auto;background:var(--acc);color:var(--onacc);font-size:10px;padding:0 6px;font-weight:700}
+.row{display:flex;align-items:center;gap:4px;padding:6px 8px 6px 8px;cursor:pointer;font-size:13px}
+.row:hover{background:var(--bg)}
+.row.on:hover{background:var(--acc)}
+.row .ic{width:16px;text-align:center;color:var(--acc);flex-shrink:0}
+.row.on .ic{color:var(--onacc)}
+.row .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tg{width:16px;text-align:center;flex-shrink:0}
+.row .ra{display:flex;opacity:0;gap:2px}
+.row:hover .ra,.tempad .row .ra{opacity:1}
+.row .ra button{padding:0 4px;font-weight:700}
+.row .ra button:hover{color:var(--red)}
+.btn{border:1.5px solid var(--bd);padding:4px 10px;font-family:'Oswald';font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--bg);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--panel)}
+.btn.acc{background:var(--acc);color:var(--onacc);font-weight:600}
+.btn.red:hover{background:var(--red);color:#fff}
+.hard{box-shadow:3px 3px 0 var(--shd)}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;padding:12px 0 6px;opacity:.85}
+.crumbs button:hover{color:var(--acc);text-decoration:underline}
+.pagetools{display:flex;gap:6px;margin-left:auto}
+.iconbtn{font-size:44px;line-height:1;margin:-26px 0 6px;position:relative;z-index:2;background:var(--bg);border:2px solid var(--bd);width:68px;height:68px;display:flex;align-items:center;justify-content:center;color:var(--acc)}
+.iconbtn.noc{margin-top:10px}
+.title{font-family:'Oswald';font-size:34px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;border-bottom:2px solid var(--bd);padding-bottom:6px}
+.tempad .title{font-size:25px}
+.caseno{font-size:11px;letter-spacing:.14em;opacity:.7;margin:8px 0 2px;font-family:'Oswald';text-transform:uppercase}
+.stampwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.stamp{display:inline-block;border:3px double;padding:4px 12px;font-family:'Oswald';font-weight:700;letter-spacing:.14em;font-size:15px;transform:rotate(-4deg);text-transform:uppercase;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1.5px solid var(--sub);padding:2px 8px;font-family:'Oswald';font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.chip:hover,.chip.on{border-color:var(--bd);background:var(--acc);color:var(--onacc)}
+.stampfields{display:flex;gap:8px;flex:1;min-width:200px}
+.stampfields input,.pinput{border-bottom:1.5px dashed var(--sub);padding:2px 0;font-size:12px}
+.props{border:1.5px solid var(--bd);background:var(--panel);margin:10px 0 14px}
+.props-h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-family:'Oswald';font-size:11px;letter-spacing:.14em;text-transform:uppercase;width:100%}
+.props-b{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;padding:6px 10px 10px;border-top:1px dashed var(--sub);font-size:12px}
+.props-b label{opacity:.7;align-self:center;font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.picker{border:1.5px solid var(--bd);background:var(--panel);padding:8px;margin:8px 0;box-shadow:3px 3px 0 var(--shd)}
+.glyphs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:340px}
+.glyphs button{border:1.5px solid var(--sub);font-size:20px;height:38px;color:var(--acc)}
+.glyphs button:hover{background:var(--acc);color:var(--onacc);border-color:var(--bd)}
+.swatch{display:inline-block;width:34px;height:14px;border:1px solid var(--bd);vertical-align:middle;margin-right:6px}
+.blk{display:flex;align-items:flex-start;gap:6px;padding:2px 0;position:relative}
+.blk.drag{opacity:.35}
+.blk.over{border-top:2px solid var(--acc)}
+.handles{position:absolute;left:-52px;top:2px;display:flex;opacity:0;align-items:center}
+.blk:hover .handles{opacity:1}
+.tempad .handles{display:none}
+.handles button,.handles .grip{width:16px;height:22px;display:flex;align-items:center;justify-content:center;opacity:.6;font-size:13px;font-weight:700}
+.handles .grip{cursor:grab}
+.handles button:hover,.handles .grip:hover{opacity:1;color:var(--acc)}
+.bd{flex:1;min-width:0}
+.h1{font-family:'Oswald';font-size:26px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;margin-top:12px;border-bottom:1.5px solid var(--bd);padding-bottom:3px}
+.h2{font-family:'Oswald';font-size:21px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;margin-top:10px;padding-left:10px;border-left:4px solid var(--acc)}
+.h3{font-size:16px;font-weight:700;margin-top:8px}
+.tempad .h1{font-size:21px}.tempad .h2{font-size:18px}
+.pp{font-size:15px;line-height:1.55;overflow:hidden}
+.line{display:flex;gap:10px;align-items:flex-start;padding:2px 0}
+.line input{font-size:15px}
+.sq{margin-top:8px;width:8px;height:8px;background:var(--acc);flex-shrink:0}
+.olnum{font-weight:700;color:var(--acc);width:22px;text-align:right;flex-shrink:0}
+.cb{margin-top:2px;width:18px;height:18px;border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:13px}
+.cb.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.done{text-decoration:line-through;opacity:.55}
+.box{border:1.5px solid var(--bd);background:var(--panel);margin:6px 0}
+.callout{border-left:6px solid var(--acc);padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.callout .ex{width:20px;height:20px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:2px}
+.callout textarea{font-size:14px;line-height:1.5}
+.quote{border-left:3px solid var(--acc);padding:2px 0 2px 14px;margin:8px 0}
+.quote textarea{font-style:italic;font-size:14.5px;line-height:1.55}
+.code-h{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;border-bottom:1px solid var(--sub);font-size:11px}
+.code-h input{color:var(--acc);font-weight:700;text-transform:uppercase;width:160px}
+.code-h button:hover{color:var(--acc)}
+.box textarea.cd{padding:10px;font-size:12.5px;line-height:1.55;white-space:pre;overflow-x:auto}
+.tgl{padding:8px 12px}
+.tgl .r{display:flex;gap:8px;align-items:center}
+.tgl .r>button{color:var(--acc);font-weight:700}
+.tgl input{font-weight:600;font-size:14px}
+.tgl .dt{margin-top:8px;padding:8px 0 0 20px;border-top:1px dashed var(--sub)}
+.tgl .dt textarea{font-size:12.5px;line-height:1.5}
+.tblw{border:1.5px solid var(--bd);margin:10px 0;overflow-x:auto}
+.tblw table{border-collapse:collapse;width:100%;font-size:12.5px}
+.tblw td{border-right:1px solid var(--sub);border-bottom:1px solid var(--sub);padding:0;min-width:110px}
+.tblw tr:first-child td{background:var(--panel);font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-weight:600;border-bottom:1.5px solid var(--bd)}
+.tblw td input{padding:6px 9px}
+.tblw td input:focus{background:rgba(217,98,43,.16)}
+.tblw .tf{display:flex;gap:14px;padding:4px 10px;background:var(--panel);font-family:'Oswald';font-size:11px;text-transform:uppercase;letter-spacing:.06em;flex-wrap:wrap}
+.tblw .tf button:hover{color:var(--acc)}
+.hr{height:0;border-top:2px solid var(--bd);margin:14px 0}
+.pgcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--bd);background:var(--panel);box-shadow:3px 3px 0 var(--shd);cursor:pointer;margin:6px 0;width:100%;text-align:left}
+.pgcard:hover{border-color:var(--acc)}
+.pgcard .ic{color:var(--acc);font-size:20px}
+.addend{width:100%;text-align:left;padding:10px 0;opacity:.45;font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.addend:hover{opacity:1;color:var(--acc)}
+.foot{margin-top:30px;border-top:1px dashed var(--sub);padding-top:8px;font-size:11px;opacity:.65;font-family:'Oswald';letter-spacing:.1em;text-transform:uppercase}
+/* DB */
+.db{margin:16px 0;border:1.5px solid var(--bd);background:var(--bg);box-shadow:3px 3px 0 var(--shd)}
+.db-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--bd);background:var(--panel)}
+.db-head .g{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.db-head .tab{border:1.5px solid var(--sub);padding:3px 9px;font-family:'Oswald';font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.db-head .tab.on{background:var(--acc);color:var(--onacc);border-color:var(--bd);font-weight:600;opacity:1}
+.db-head input.q{border:1.5px solid var(--bd);background:var(--bg);padding:3px 8px;font-size:12px;width:140px}
+.db table{width:100%;border-collapse:collapse;font-size:12px}
+.db th{text-align:left;padding:7px 9px;font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-size:11px;background:var(--panel);border-bottom:1.5px solid var(--bd);border-right:1px solid var(--sub);white-space:nowrap}
+.db th.s{cursor:pointer}
+.db td{padding:7px 9px;border-bottom:1px solid var(--sub);border-right:1px solid var(--sub);vertical-align:middle}
+.db tr:hover td{background:rgba(217,98,43,.07)}
+.db .code{color:var(--acc);font-weight:700;white-space:nowrap}
+.db .st{border:1.5px solid var(--bd);padding:1px 8px;font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-size:10px;font-weight:600;white-space:nowrap}
+.bar{width:50px;height:9px;border:1px solid var(--bd);padding:1px;display:inline-block;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar i.r{background:var(--red)}
+.hide-sm{}
+@media(max-width:640px){.hide-sm{display:none}}
+.tempad .hide-sm{display:none}
+.board{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;padding:10px;overflow-x:auto;min-width:660px}
+.col{border:1.5px solid var(--sub);background:var(--panel);padding:8px;display:flex;flex-direction:column;min-height:150px}
+.col.ov{border-color:var(--acc);background:rgba(217,98,43,.15)}
+.col h4{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid var(--sub);display:flex;justify-content:space-between;font-family:'Oswald';font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.col h4 span{background:var(--acc);color:var(--onacc);padding:0 6px;font-weight:700}
+.card{border:1.5px solid var(--bd);background:var(--bg);padding:8px 10px;margin-bottom:8px;box-shadow:3px 3px 0 var(--shd);cursor:grab;font-size:12px}
+.card .c1{display:flex;justify-content:space-between;color:var(--acc);font-weight:700;font-size:11px;margin-bottom:3px}
+.card .c3{font-size:10px;opacity:.7;margin-top:4px}
+.chrono{padding:12px;display:flex;flex-direction:column;gap:10px}
+.chrono .it{border:1.5px solid var(--bd);background:var(--panel);padding:10px;cursor:pointer}
+.chrono .it:hover{border-color:var(--acc)}
+.ruler{position:relative;height:16px;border:1.5px solid var(--bd);background:var(--bg);padding:2px;margin-top:6px}
+.ruler i{display:block;height:100%;background:var(--acc)}
+.ruler i.r{background:var(--red)}
+.ruler u{position:absolute;top:0;bottom:0;left:85%;width:2px;background:var(--red)}
+.addrow{padding:8px 10px;font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-size:11px;opacity:.75;width:100%;text-align:left}
+.addrow:hover{opacity:1;color:var(--acc)}
+/* overlays */
+#peekHost .peek{position:absolute;z-index:40;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--bg);border-left:2px solid var(--bd);box-shadow:-5px 0 0 var(--shd);overflow-y:auto;padding:14px}
+.peek h3{font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;margin:0}
+.peek .fl{display:block;margin:10px 0 2px;font-family:'Oswald';font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.peek input[type=text],.peek textarea{border:1.5px solid var(--bd);background:var(--panel);padding:6px 8px;font-size:13px}
+.peek textarea{min-height:90px}
+.peek select{width:100%}
+.mbg{position:absolute;inset:0;z-index:50;background:rgba(15,10,5,.55);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px 12px;overflow-y:auto}
+.modal{background:var(--bg);border:2px solid var(--bd);box-shadow:6px 6px 0 var(--shd);width:min(620px,100%);max-height:86%;display:flex;flex-direction:column}
+.modal .mh{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid var(--bd);background:var(--panel);font-family:'Oswald';text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.modal .mb{padding:12px;overflow-y:auto}
+.modal input.big{border:1.5px solid var(--bd);padding:8px 10px;font-size:15px;background:var(--panel)}
+.res{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--sub);cursor:pointer;width:100%;text-align:left}
+.res:hover{background:var(--panel)}
+.res .ic{color:var(--acc);width:20px;text-align:center}
+.res small{display:block;opacity:.65;font-size:11px;margin-top:2px}
+.tpl{border:1.5px solid var(--bd);background:var(--panel);padding:10px 12px;margin-bottom:10px;cursor:pointer;display:block;width:100%;text-align:left;box-shadow:3px 3px 0 var(--shd)}
+.tpl:hover{border-color:var(--acc)}
+.tpl b{font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em}
+.mdprev{width:100%;height:200px;border:1.5px solid var(--bd);background:var(--panel);font-size:11.5px;padding:8px;white-space:pre;overflow:auto;resize:none}
+#toastHost{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;z-index:70;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:7px 14px;font-family:'Oswald';letter-spacing:.06em;text-transform:uppercase;font-size:12px;box-shadow:3px 3px 0 var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{border:1.5px solid var(--bd);background:var(--panel);padding:10px 12px;box-shadow:3px 3px 0 var(--shd)}
+.stat b{display:block;font-family:'Oswald';font-size:28px;color:var(--acc)}
+.stat span{font-family:'Oswald';font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.75}
+.logit{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1.5px solid var(--bd);background:var(--panel);margin-bottom:8px}
+.logit .cd{font-weight:700;color:var(--acc);white-space:nowrap;font-size:12px}
+.logit .tm{font-size:11px;opacity:.65;margin-top:2px}
+.pill{border:1.5px solid var(--bd);padding:0 7px;font-family:'Oswald';font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.pill.new{background:var(--red);color:#fff;border-color:var(--red)}
+.vh{font-family:'Oswald';font-size:22px;text-transform:uppercase;letter-spacing:.06em;margin:20px 0 4px;border-bottom:2px solid var(--bd);padding-bottom:5px}
+/* floats */
+#float{position:fixed;z-index:200;left:0;top:0}
+.slash{position:fixed;width:300px;max-width:calc(100vw - 16px);max-height:270px;overflow-y:auto;background:var(--bg);border:2px solid var(--bd);box-shadow:4px 4px 0 var(--shd)}
+.slash button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px 10px;border-bottom:1px solid var(--sub)}
+.slash button.sel,.slash button:hover{background:var(--acc);color:var(--onacc)}
+.slash .bg{width:30px;height:26px;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0}
+.slash small{display:block;font-size:10.5px;opacity:.75}
+.fmt{position:fixed;display:flex;background:var(--ink);padding:3px;gap:2px;box-shadow:3px 3px 0 var(--acc)}
+.fmt button{width:30px;height:28px;color:var(--bg);font-weight:700;font-size:13px}
+.fmt button:hover{background:var(--acc);color:var(--onacc)}
+/* keyboard */
+.kb{border-top:2px solid var(--bd);background:var(--panel);padding:6px 6px 8px;user-select:none;-webkit-user-select:none;flex-shrink:0;z-index:60;touch-action:manipulation}
+.kb .rw{display:flex;gap:4px;margin-top:6px}
+.kb .rw.tools{margin-top:0;margin-bottom:2px;align-items:center}
+.kb .key{position:relative;flex:1;min-width:0;height:40px;border:1.5px solid var(--bd);border-radius:2px;background:var(--bg);box-shadow:0 2px 0 var(--shd);font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.kb .key.func{background:var(--panel);font-family:'Oswald';font-size:12px;font-weight:600;text-transform:uppercase}
+.kb .key.on{background:var(--acc);color:var(--onacc)}
+.kb .key.pressed{transform:translateY(2px);box-shadow:none;background:var(--acc);color:var(--onacc)}
+.kb .key.sm{flex:0 0 36px;height:32px;font-size:12px}
+.kb .key.go{flex:0 0 auto;padding:0 12px;height:32px;background:var(--acc);color:var(--onacc)}
+.kb .key.f13{flex:1.35}.kb .key.f11{flex:1.1}.kb .key.f15{flex:1.5}.kb .key.f42{flex:4.2}
+.kb .tl{flex:1;display:flex;gap:4px;min-width:0}
+.kb .pop{display:none;position:absolute;top:-46px;left:50%;transform:translateX(-50%);min-width:40px;height:42px;padding:0 8px;border:1.5px solid #231810;box-shadow:2px 2px 0 #231810;background:var(--bg);color:var(--ink);align-items:center;justify-content:center;font-size:22px;font-weight:700;z-index:80;pointer-events:none}
+.kb .key.pressed .pop,.kb .key.alt .pop{display:flex}
+.kb .key.alt .pop{background:var(--acc);color:#231810}
+
+body{--ok:#2F5D3A;--mut:#7A6A50;--line:var(--sub);--kbbg:#B3A37C}
+body.dark{--ok:#6DB383;--mut:#A8997A;--kbbg:#0B0906}
+.i{display:block;flex-shrink:0;pointer-events:none}
+@media(max-width:450px){.shell.tempad{height:100dvh;border:0;box-shadow:none}}
+.tbtn{display:inline-flex;align-items:center;gap:5px}
+.top{gap:5px}
+.nav kbd{margin-left:auto;font:inherit;font-size:10px;opacity:.6}.tempad .nav kbd{display:none}
+.side-new{padding:10px}.side-foot{border-top:1px solid var(--sub);margin-top:8px}
+.side-sec button{display:flex}
+.row .ic{display:flex}.row .tg{display:flex;align-items:center;justify-content:center}.row .ra button{display:flex;align-items:center}
+.cover{margin-top:6px;border:2px solid var(--bd)}
+.crumbs{min-height:46px}.crumbs .cur{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagetools .tbtn{padding:3px 7px}
+.hdr{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.iconbtn{margin:10px 0 6px}.iconbtn.hasc{margin-top:-32px}
+.hdr .btn{margin-bottom:8px}
+.glyphs button{display:flex;align-items:center;justify-content:center}.glyphs button.on{background:var(--acc);color:var(--onacc)}
+.covers{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.handles{left:-56px}.handles button,.handles .grip{width:18px}
+.cb{padding:0}
+.callout .ex{background:none;color:var(--acc);display:flex}
+.code-h button,.tgl .r>button,.pgcard .ic,.res .ic,.logit .ic,.tpl .tic{display:inline-flex;align-items:center}
+.code-h button{gap:5px}
+.addend{display:flex;align-items:center;gap:6px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.empty{opacity:.6}
+.logit .ic{color:var(--acc)}.tpl .tic{color:var(--acc);margin-right:8px;vertical-align:middle}
+.bar i.r,.ruler i.r{background:var(--ok)}
+.kb{background:var(--kbbg);padding:6px 5px calc(8px + env(safe-area-inset-bottom))}
+.kb .key.func{background:var(--panel)}
+.kb .tl{flex:1;display:flex;gap:4px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;padding:0 2px 6px 0;-webkit-overflow-scrolling:touch}
+.kb .tl::-webkit-scrollbar{display:none}
+.kb .tfix{display:flex;gap:4px;flex-shrink:0;align-items:center}
+.kb .key.sm{flex:0 0 40px}
+.kb .key.caps{background:var(--acc);color:var(--onacc)}.kb .key.caps svg{fill:currentColor}
+.cover{position:relative}
+.covx{position:absolute;top:8px;right:8px;background:var(--bg);border:1.5px solid var(--bd);padding:4px;display:flex;border-radius:0}
+.stampwrap .tbtn{padding:4px}
+.props-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px 4px 10px}
+.props-h>button:first-child{flex:1;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-family:'Oswald';font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.props-b2{border-top:1px dashed var(--sub);padding:6px 10px 8px}
+.prow{display:grid;grid-template-columns:120px 1fr 28px;gap:8px;align-items:center;padding:2px 0;font-size:12px}
+.plab{font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-size:11px;opacity:.75;border-bottom:1px dashed var(--sub);padding:3px 0}
+.prow button{display:flex;justify-content:center;opacity:.6}.prow button:hover{opacity:1;color:var(--red)}
+.handles .mv{display:none}
+.tpl .tic{display:inline-flex}
+.tempad .handles,.handles.m{display:none}
+.tempad .handles{left:auto;right:0;top:-32px;opacity:1;background:var(--bg);border:1.5px solid var(--bd);z-index:5}
+.tempad .blk.sel .handles{display:flex}
+.tempad .handles .mv{display:flex}
+.tempad .handles .grip{display:none}
+.tempad .handles button{width:34px;height:32px}
+@media(max-width:700px){
+.handles{display:none;left:auto;right:0;top:-32px;opacity:1;background:var(--bg);border:1.5px solid var(--bd);z-index:5}
+.blk.sel .handles{display:flex}.handles .mv{display:flex}.handles .grip{display:none}.handles button{width:34px;height:32px}}
+
+body{--bd:var(--ink);--shd:var(--ink)}
+body.dark .kb .key.on,body.dark .kb .key.caps,body.dark .kb .key.pressed,body.dark .kb .key.go{background:var(--acc)}
+.top{flex-wrap:nowrap;gap:6px;padding:6px 8px;height:50px;align-items:center}
+.top .tbtn{width:36px;height:36px;padding:0;justify-content:center;flex:none}
+.top .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0 auto 0 4px}
+.ttl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-family:'Oswald';text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:14px;padding:0 6px}
+.ttl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ttl .i{color:var(--acc)}
+.mrow{display:flex;align-items:center;gap:10px}.mrow .msub{margin-left:auto;font-size:12px;opacity:.65}
+.tsec{font-family:'Oswald';text-transform:uppercase;letter-spacing:.12em;font-size:11px;opacity:.7;margin:4px 0 8px}
+.utpl{display:flex;align-items:center;gap:8px;cursor:default}
+.utpl .tname{border-bottom:1px dashed var(--sub);padding:6px 0;font-weight:600;min-width:0}
+.hdr{margin:10px 0 0}
+.addbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0;min-height:56px;align-items:center}
+.addbar::-webkit-scrollbar{display:none}.addbar .btn{flex:0 0 auto}
+#main{overscroll-behavior:contain}
+.tempad .nav{padding:10px 10px}.tempad .row{padding:8px}.tempad .btn{min-height:36px}
+.cb{position:relative;width:20px;height:20px;margin-top:1px;padding:0}.cb::after{content:'';position:absolute;inset:-9px}
+.line input,.line textarea{line-height:22px;height:22px;padding:0}.line textarea{height:auto}
+.sq{margin-top:7px}.olnum{line-height:22px}
+.cover .badge{left:auto;right:12px;bottom:10px}
+.tblw td input{padding:9px 10px}.tblw .tf button{padding:6px 2px}
+.glyphs button{height:40px}
+@media(max-width:700px){.page{padding:0 16px 120px}}
+
+body{--raise:#F1E9D2;--hair:#C9B98F}
+body.dark{--bg:#1A1713;--panel:#221E18;--raise:#2C271F;--sub:#3B3428;--hair:#332D23;--ink:#EBE2CC;--acc:#E5834F;--onacc:#1A1713;--red:#E5705F;--ok:#6DB383;--mut:#A8997A;--bd:#54493A;--shd:#000;--kbbg:#13100C;background:#110F0C}
+::selection{background:var(--acc);color:var(--onacc)}
+::placeholder{color:var(--mut);opacity:.75}
+#main{scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+/* surfaces */
+.tbtn,.btn,.chip{background:var(--raise)}
+.tbtn:hover,.btn:hover,.chip:hover{background:var(--acc);color:var(--onacc)}
+.chip.on{background:var(--acc);color:var(--onacc)}
+.btn.acc{background:var(--acc);color:var(--onacc)}
+.btn.red:hover{background:var(--red);color:#fff}
+.side-sec{color:var(--acc);opacity:1}
+.crumbs{opacity:.75}
+.stat,.props,.box,.pgcard,.logit,.tpl,.col,.db{background:var(--panel)}
+.card,.modal,.peek{background:var(--bg)}
+.stat{background:var(--raise)}
+/* ghost page tools, star fills only inside */
+.pagetools .tbtn{border-color:transparent;background:transparent;box-shadow:none;color:var(--ink)}
+.pagetools .tbtn:hover{border-color:var(--bd);background:var(--raise);color:var(--ink)}
+.pagetools .tbtn.on.st,.pagetools .tbtn.on.st:hover{background:transparent;border-color:transparent;color:var(--acc)}
+.tbtn.on.st svg{fill:currentColor}
+/* title */
+.title,textarea.h1,textarea.h2,textarea.h3{display:block;overflow:hidden;overflow-wrap:anywhere}
+.title{border-bottom:1px solid var(--bd);padding-bottom:9px;line-height:1.15;background:none}
+.h1,.h2,.h3{line-height:1.2}
+.h1{margin-top:20px}.h2{margin-top:14px}
+.pp,.line textarea,.tgl textarea{overflow-wrap:anywhere}
+.line textarea,.tgl textarea{font-size:15px}
+.tgl textarea{font-weight:600;line-height:22px}
+.pp{line-height:1.6}
+.iconbtn{background:var(--raise);box-shadow:0 3px 0 var(--shd)}
+.blk.sel::before{content:'';position:absolute;left:-10px;top:3px;bottom:3px;width:2px;background:var(--acc)}
+
+.callout{border-left:3px solid var(--acc)}
+.tblw tr:first-child td{border-bottom:2px solid var(--bd)}
+.done{opacity:.5}
+/* keyboard keys: stat-card style, shadow straight down */
+.kb .key{border-radius:0;border:1.5px solid var(--bd);background:var(--raise);box-shadow:0 3px 0 var(--shd)}
+.kb .key.func{background:var(--panel)}
+.kb .key.on,.kb .key.caps,.kb .key.go{background:var(--acc);color:var(--onacc)}
+.kb .key.pressed{background:var(--acc);color:var(--onacc);transform:translateY(3px);box-shadow:0 0 0 var(--shd)}
+.kb .rw{margin-top:8px}.kb .rw.tools{margin-top:0;margin-bottom:2px}
+.kb .tl{padding:2px 2px 8px 0}
+.kb{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+
+button{-webkit-tap-highlight-color:transparent}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(hover:none){
+.tbtn:hover,.btn:hover,.chip:hover{background:var(--raise);color:var(--ink)}
+.tbtn.on:hover,.btn.acc:hover,.chip.on:hover{background:var(--acc);color:var(--onacc)}
+.pagetools .tbtn:hover{background:transparent;border-color:transparent;color:var(--ink)}
+.pagetools .tbtn.on.st:hover{color:var(--acc)}
+.tbtn:active,.btn:active,.chip:active{background:var(--acc);color:var(--onacc)}
+.pagetools .tbtn:active{background:var(--raise);color:var(--ink)}
+.pagetools .tbtn.on.st:active{background:transparent;color:var(--acc)}
+.row:hover,.nav:hover{background:transparent}
+.row:active,.nav:active{background:rgba(127,115,95,.18)}
+.nav.on:hover,.row.on:hover{background:var(--acc)}
+}
+.kc{margin-left:6px;font-family:'Oswald';font-size:10px;opacity:.6}
+.row[data-kind=box] .tt{font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.row[data-kind=folder] .tt{font-weight:600}
+.strow{display:grid;grid-template-columns:40px 1fr 36px;gap:8px;align-items:center;margin:6px 0}
+.strow input[type=color]{width:40px;height:34px;padding:0;border:1.5px solid var(--bd);background:var(--raise)}
+.strow input[type=text]{border-bottom:1px dashed var(--sub);padding:6px 0}
+.kids{margin:6px 0 10px}
+</style>
+</head>
+<body>
+<div id="shell" class="shell">
+  <header class="top" id="top"></header>
+  <div class="stage">
+    <aside id="side"></aside>
+    <div id="bg" data-act="close-drawer"></div>
+    <main id="main"></main>
+    <div id="peekHost"></div>
+    <div id="modalHost"></div>
+    <div id="toastHost"></div>
+  </div>
+  <div id="kb"></div>
+</div>
+<div id="float"><div id="slash"></div><div id="fmt"></div></div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+// КОНСТАНТЫ И НАЧАЛЬНЫЕ ДАННЫЕ
+// ============================================================================
+const K = 'NOTES_APP_V2';
+
+const ICONS = {
+  menu:'<path d="M2 4h12M2 8h8M2 12h12"/>',
+  search:'<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>',
+  layout:'<rect x="2" y="2" width="12" height="12"/><path d="M2 6h12M6 6v8"/>',
+  download:'<path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2 14h12"/>',
+  upload:'<path d="M8 10V2M4.5 5.5 8 2l3.5 3.5M2 14h12"/>',
+  sun:'<circle cx="8" cy="8" r="2.8"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/>',
+  moon:'<path d="M13 9.5A5.5 5.5 0 0 1 6.5 3 5.5 5.5 0 1 0 13 9.5z"/>',
+  keyboard:'<rect x="1.5" y="3.5" width="13" height="9"/><path d="M4 6.5h.5M7.7 6.5h.5M11.5 6.5h.5M4.5 9.5h7"/>',
+  phone:'<rect x="4.5" y="1.5" width="7" height="13"/><path d="M7 12.5h2"/>',
+  monitor:'<rect x="1.5" y="2.5" width="13" height="9"/><path d="M5.5 14h5M8 11.5V14"/>',
+  plus:'<path d="M8 3v10M3 8h10"/>',
+  x:'<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>',
+  chevR:'<path d="M6 3l5 5-5 5"/>',
+  chevD:'<path d="M3 6l5 5 5-5"/>',
+  star:'<path d="M8 1.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5L8 11.4l-4.1 2.4 1-4.5L1.5 6.2l4.6-.5z"/>',
+  copy:'<rect x="5.5" y="5.5" width="8" height="8"/><path d="M10.5 5.5v-3h-8v8h3"/>',
+  trash:'<path d="M2.5 4h11M6 4V2h4v2M3.5 4l.8 10h7.4l.8-10M6.5 7v4M9.5 7v4"/>',
+  home:'<path d="M1.5 8 8 2l6.5 6M3.5 7v7h9V7"/>',
+  inbox:'<path d="M2 9l2-6h8l2 6v4H2zM2 9h4l1 2h2l1-2h4"/>',
+  check:'<path d="M3 8.5l3.5 3.5L13 4.5"/>',
+  doc:'<path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 11h5"/>',
+  grid:'<rect x="2" y="2.5" width="12" height="11"/><path d="M2 6.5h12M2 10h12M6 2.5v11"/>',
+  list:'<path d="M5.5 4H14M5.5 8H14M5.5 12H14M2 4h1M2 8h1M2 12h1"/>',
+  olist:'<path d="M6.5 4H14M6.5 8H14M6.5 12H14M3 2.5v3M2 10.5h2l-2 2.5h2"/>',
+  flag:'<path d="M3.5 14.5V2M3.5 2.5h9l-2 3 2 3h-9"/>',
+  target:'<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.2"/>',
+  bolt:'<path d="M9 1.5 3.5 9h4l-1 5.5L12.5 7h-4z"/>',
+  folder:'<path d="M1.5 3.5H6l1.5 2h7v8h-13z"/>',
+  calendar:'<rect x="2" y="3" width="12" height="11"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/>',
+  bookmark:'<path d="M3.5 1.5h9v13L8 11l-4.5 3.5z"/>',
+  bulb:'<path d="M8 1.5a4.5 4.5 0 0 0-2.5 8.2V11h5V9.7A4.5 4.5 0 0 0 8 1.5zM6 13.5h4"/>',
+  book:'<path d="M2 2.5h5l1 1 1-1h5v10H9l-1 1-1-1H2zM8 3.5v10"/>',
+  lock:'<rect x="3" y="7" width="10" height="7"/><path d="M5 7V4.5a3 3 0 0 1 6 0V7"/>',
+  globe:'<circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13"/>',
+  heart:'<path d="M8 14 2.5 8.2A3.2 3.2 0 0 1 8 4.2a3.2 3.2 0 0 1 5.5 4z"/>',
+  pin:'<path d="M8 14.5V9M4.5 2h7l-1 4.5 2 2.5h-9l2-2.5z"/>',
+  image:'<rect x="1.5" y="2.5" width="13" height="11"/><path d="M1.5 11l4-4 3 3 2-2 4 4"/><circle cx="11" cy="6" r="1"/>',
+  arrowL:'<path d="M14 8H2M6 4 2 8l4 4"/>',
+  arrowR:'<path d="M2 8h12M10 4l4 4-4 4"/>',
+  arrowU:'<path d="M8 14V2M4 6l4-4 4 4"/>',
+  arrowD:'<path d="M8 2v12M4 10l4 4 4-4"/>',
+  undo:'<path d="M5 3 2 6l3 3M2 6h7a4 4 0 0 1 0 8H6"/>',
+  redo:'<path d="m11 3 3 3-3 3M14 6H7a4 4 0 0 0 0 8h3"/>',
+  grip:'<path d="M5 3h1M5 8h1M5 13h1M10 3h1M10 8h1M10 13h1" stroke-width="2.2"/>',
+  code:'<path d="M5 4 1.5 8 5 12M11 4l3.5 4L11 12"/>',
+  quote:'<path d="M2 3v10M5.5 5h8.5M5.5 8h6M5.5 11h8.5"/>',
+  alert:'<path d="M8 1.5 15 14H1zM8 6v4M8 11.7v.3"/>',
+  checkbox:'<rect x="2.5" y="2.5" width="11" height="11"/><path d="M5 8l2 2 4-4"/>',
+  hr:'<path d="M2 8h12"/>',
+  type:'<path d="M3 4V2.5h10V4M8 2.5v11M6 13.5h4"/>',
+  slash:'<path d="M11 2.5 5 13.5"/>',
+  shift:'<path d="M8 2 2.5 8.5H6v5h4v-5h3.5z"/>',
+  backspace:'<path d="M5.5 3h9v10h-9L1.5 8zM8 6l4 4M12 6l-4 4"/>',
+  enter:'<path d="M13.5 3v5h-10M6.5 5l-3 3 3 3"/>',
+  more:'<path d="M3 8h.01M8 8h.01M13 8h.01" stroke-width="2.4"/>'
+  ,tplsave:'<rect x="1.5" y="1.5" width="10" height="10"/><path d="M1.5 5h10M5 5v6.5M12 9.5v5M9.5 12h5"/>'
+  ,box:'<path d="M2 5l6-3 6 3v7l-6 3-6-3zM2 5l6 3 6-3M8 8v7"/>'
+};
+ICONS.table = ICONS.grid;
+const I = (n, s=18) => '<svg class="i" width="'+s+'" height="'+s+'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">'+(ICONS[n]||ICONS.doc)+'</svg>';
+const PAGE_ICONS = ['doc','book','star','flag','target','bolt','folder','calendar','bookmark','bulb','list','grid','lock','globe','heart','pin'];
+
+const COVERS = [
+  { id:'none', name:'Без обложки', css:'' },
+  { id:'clay', name:'Терракота', css:'background:#D9622B' },
+  { id:'sand', name:'Песок', css:'background:#C9B88A' },
+  { id:'sage', name:'Шалфей', css:'background:#7F9A80' },
+  { id:'grid', name:'Сетка', css:'background-color:#2A2622;background-image:linear-gradient(to right,rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.1) 1px,transparent 1px);background-size:24px 24px' },
+  { id:'hatch', name:'Штриховка', css:'background-color:#DDD0AB;background-image:repeating-linear-gradient(45deg,rgba(35,24,16,.2) 0 2px,transparent 2px 12px)' },
+  { id:'dots', name:'Точки', css:'background-color:#2F5D3A;background-image:radial-gradient(rgba(255,255,255,.3) 1.5px,transparent 1.5px);background-size:14px 14px' },
+  { id:'paper', name:'Линейка', css:'background-color:#EDE7D8;background-image:repeating-linear-gradient(0deg,transparent 0 23px,#CFC6B0 23px 24px)' }
+];
+
+const STATUSES = [
+  { id:'Черновик', color:'#8A8272' },
+  { id:'В работе', color:'#BF5530' },
+  { id:'Готово', color:'#3C7A4E' },
+  { id:'Архив', color:'#6B6458' }
+];
+
+const DB_STATUSES = [
+  { id:'Новая', bg:'#E9E4D6', fg:'#2A2622', dbg:'#3A352E', dfg:'#ECE7DB' },
+  { id:'В работе', bg:'#F3D49C', fg:'#4A3410', dbg:'#6E4E18', dfg:'#FFF1D6' },
+  { id:'На проверке', bg:'#CBDDEE', fg:'#1F3A56', dbg:'#2B4A68', dfg:'#DCEBF8' },
+  { id:'Готово', bg:'#CDE5D2', fg:'#1F4A2C', dbg:'#2C5A3A', dfg:'#DDF3E3' }
+];
+const THREATS = ['Низкий','Средний','Высокий','Срочный'];
+
+const SLASH = [
+  { type:'p', label:'Текст', desc:'Обычный абзац', badge:'type', keys:'текст text paragraph' },
+  { type:'h1', label:'Заголовок 1', desc:'Крупный раздел', badge:'H1', keys:'заголовок h1 heading' },
+  { type:'h2', label:'Заголовок 2', desc:'Подраздел', badge:'H2', keys:'заголовок h2 heading' },
+  { type:'h3', label:'Заголовок 3', desc:'Малый заголовок', badge:'H3', keys:'заголовок h3 heading' },
+  { type:'todo', label:'Задача', desc:'Пункт с галочкой', badge:'checkbox', keys:'задача todo checkbox чек' },
+  { type:'ul', label:'Маркированный список', desc:'Список с точками', badge:'list', keys:'список bullet list' },
+  { type:'ol', label:'Нумерованный список', desc:'Список с номерами', badge:'olist', keys:'список number ordered' },
+  { type:'toggle', label:'Сворачиваемый блок', desc:'Скрытый текст под заголовком', badge:'chevR', keys:'спойлер toggle скрытый' },
+  { type:'callout', label:'Выноска', desc:'Важная заметка в рамке', badge:'alert', keys:'выноска callout' },
+  { type:'quote', label:'Цитата', desc:'Выделенная цитата', badge:'quote', keys:'цитата quote' },
+  { type:'code', label:'Код', desc:'Моноширинный блок с копированием', badge:'code', keys:'код code script' },
+  { type:'table', label:'Таблица', desc:'Редактируемая таблица', badge:'table', keys:'таблица table grid' },
+  { type:'db', label:'База задач', desc:'Таблица, доска, прогресс', badge:'grid', keys:'база данных database задачи' },
+  { type:'pg', label:'Вложенная страница', desc:'Создать и привязать страницу', badge:'doc', keys:'страница подстраница page' },
+  { type:'hr', label:'Разделитель', desc:'Горизонтальная линия', badge:'hr', keys:'разделитель divider hr' }
+];
+
+const PH = {
+  p:'Введите текст или «/» для команд...', h1:'Заголовок 1', h2:'Заголовок 2', h3:'Заголовок 3',
+  todo:'Задача...', ul:'Элемент списка...', ol:'Шаг...', toggle:'Заголовок блока...',
+  callout:'Важная заметка...', quote:'Цитата...', code:'Код'
+};
+
+const INITIAL_DB = [
+  { id:'t-101', variantCode:'T-101', name:'Подготовить релиз 1.2', timeline:'Разработка', status:'В работе', threat:'Высокий', divergence:65, hunter:'Анна', notes:'Собрать список изменений, прогнать регресс, обновить документацию.' },
+  { id:'t-102', variantCode:'T-102', name:'Обновить главную страницу', timeline:'Дизайн', status:'На проверке', threat:'Средний', divergence:90, hunter:'Игорь', notes:'Новый блок с тарифами, проверить мобильную версию.' },
+  { id:'t-103', variantCode:'T-103', name:'Исправить ошибку экспорта', timeline:'Разработка', status:'Новая', threat:'Срочный', divergence:0, hunter:'Анна', notes:'Файл .md теряет вложенные списки.' },
+  { id:'t-104', variantCode:'T-104', name:'Ответить на отзывы пользователей', timeline:'Поддержка', status:'Готово', threat:'Низкий', divergence:100, hunter:'Мария', notes:'Все обращения за ноябрь обработаны.' },
+  { id:'t-105', variantCode:'T-105', name:'План на следующий квартал', timeline:'Управление', status:'Новая', threat:'Средний', divergence:10, hunter:'Игорь', notes:'Собрать цели от команд до пятницы.' }
+];
+
+const NOW = Date.now();
+const INITIAL_PAGES = {
+  'page-start': { id:'page-start', num:1, title:'Начало работы', icon:'book', cover:'clay', parent:null, fav:true, trash:false, open:true,
+    updatedAt:NOW-1000*60*14, order:1, stamp:{ label:'Готово', officer:'', date:'' },
+    props:{ department:'Личное', clearance:'Средний', branch:'', officer:'' },
+    blocks:[
+      { id:'b-s1', type:'callout', content:'Нажмите на любой текст, чтобы редактировать. Введите «/» в начале строки, чтобы вставить блок: заголовок, список, таблицу или базу задач.' },
+      { id:'b-s2', type:'h2', content:'Быстрый ввод' },
+      { id:'b-s3', type:'ul', content:'«# », «## », «### » превращают строку в заголовок' },
+      { id:'b-s4', type:'ul', content:'«- » и «1. » создают списки, «[] » создаёт задачу' },
+      { id:'b-s5', type:'ul', content:'«> » делает цитату, «---» вставляет разделитель' },
+      { id:'b-s6', type:'ul', content:'На телефоне над клавиатурой есть панель: блоки, перемещение блока, отмена' },
+      { id:'b-s7', type:'toggle', content:'Как работает встроенная клавиатура', details:'Она открывается только по касанию текстового поля. Кнопка «Готово» её скрывает, а в верхней панели её можно выключить и пользоваться системной.' },
+      { id:'b-s8', type:'h2', content:'Вложенные страницы' },
+      { id:'b-s9', type:'pg', pageId:'page-notes' },
+      { id:'b-s10', type:'todo', checked:true, content:'Открыть страницу' },
+      { id:'b-s11', type:'todo', checked:false, content:'Создать первую свою заметку' }
+    ] },
+  'page-tasks': { id:'page-tasks', num:2, title:'Задачи проекта', icon:'grid', cover:'grid', parent:null, fav:true, trash:false, open:false,
+    updatedAt:NOW-1000*60*5, order:0, stamp:{ label:'В работе', officer:'', date:'' },
+    props:{ department:'Работа', clearance:'Высокий', branch:'', officer:'Анна' },
+    blocks:[
+      { id:'b-t1', type:'p', content:'Общий список задач. Переключайтесь между таблицей, доской и прогрессом, перетаскивайте карточки между колонками.' },
+      { id:'b-t2', type:'db' }
+    ] },
+  'page-notes': { id:'page-notes', num:3, title:'Заметки со встречи', icon:'calendar', cover:'none', parent:'page-start', fav:false, trash:false, open:false,
+    updatedAt:NOW-1000*60*48, order:2, stamp:{ label:'Черновик', officer:'', date:'' },
+    props:{ department:'Работа', clearance:'Средний', branch:'', officer:'' },
+    blocks:[
+      { id:'b-n1', type:'quote', content:'Договорились: релиз в четверг, тесты закрываем до среды.' },
+      { id:'b-n2', type:'h3', content:'Решения' },
+      { id:'b-n3', type:'table', rows:[['Вопрос','Ответственный','Срок'],['Обновить документацию','Мария','Среда'],['Проверить мобильную версию','Игорь','Вторник'],['Подготовить заметки к релизу','Анна','Четверг']] },
+      { id:'b-n4', type:'code', language:'bash', content:'git tag v1.2.0\ngit push origin v1.2.0' }
+    ] },
+  'page-week': { id:'page-week', num:4, title:'План на неделю', icon:'list', cover:'none', parent:null, fav:false, trash:false, open:false,
+    updatedAt:NOW-1000*60*120, order:3, stamp:{ label:'В работе', officer:'', date:'' },
+    props:{ department:'Личное', clearance:'', branch:'', officer:'' },
+    blocks:[
+      { id:'b-w1', type:'h1', content:'Приоритеты' },
+      { id:'b-w2', type:'todo', checked:false, content:'Согласовать расписание встреч' },
+      { id:'b-w3', type:'todo', checked:false, content:'Подготовить отчёт за месяц' },
+      { id:'b-w4', type:'todo', checked:true, content:'Оплатить подписки' },
+      { id:'b-w5', type:'hr' },
+      { id:'b-w6', type:'p', content:'' }
+    ] }
+};
+
+const TEMPLATES = [
+  { id:'tpl-blank', name:'Пустая страница', desc:'Чистый лист для заметок, списков и документов.', icon:'doc', cover:'none', stamp:'Черновик',
+    blocks:[{ type:'p', content:'' }] },
+  { id:'tpl-meeting', name:'Протокол встречи', desc:'Повестка, обсуждение, решения и таблица задач.', icon:'calendar', cover:'paper', stamp:'Черновик',
+    blocks:[
+      { type:'callout', content:'Дата, участники и цель встречи.' },
+      { type:'h2', content:'Повестка' },
+      { type:'ol', content:'' },
+      { type:'h2', content:'Решения' },
+      { type:'table', rows:[['Вопрос','Ответственный','Срок'],['','','']] },
+      { type:'h2', content:'Следующие шаги' },
+      { type:'todo', checked:false, content:'' } ] },
+  { id:'tpl-plan', name:'План проекта', desc:'Цель, этапы и контрольный список.', icon:'target', cover:'sage', stamp:'В работе',
+    blocks:[
+      { type:'h2', content:'Цель' },
+      { type:'p', content:'' },
+      { type:'h2', content:'Этапы' },
+      { type:'ol', content:'' },
+      { type:'h2', content:'Контрольный список' },
+      { type:'todo', checked:false, content:'' } ] },
+  { id:'tpl-tracker', name:'Трекер задач', desc:'Страница со встроенной базой задач.', icon:'grid', cover:'grid', stamp:'В работе',
+    blocks:[{ type:'p', content:'Список задач по проекту.' }, { type:'db' }] }
+];
+
+const INITIAL_LOG = [
+  { id:'log-1', code:'T-102', title:'Задача «Обновить главную страницу» передана на проверку', time:'4 мин назад', status:'НОВЫЙ' },
+  { id:'log-2', code:'T-103', title:'Добавлена срочная задача: исправить ошибку экспорта', time:'27 мин назад', status:'НОВЫЙ' },
+  { id:'log-3', code:'СИС', title:'Данные сохранены в браузере', time:'1 ч назад', status:'ПРИНЯТО' }
+];
+
+
+const KB_LAYOUTS = { ru:['йцукенгшщзхъ','фывапролджэ','ячсмитьбю'], en:['qwertyuiop','asdfghjkl','zxcvbnm'], sy:['1234567890','-_/:;()[]"','#*>=+%&@!?'] };
+const ALT = { 'е':'ё','Е':'Ё','ь':'ъ','Ь':'Ъ' };
+
+// ============================================================================
+// УТИЛИТЫ И СОСТОЯНИЕ
+// ============================================================================
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const rid = () => Date.now().toString(36) + Math.floor(Math.random()*1e5).toString(36);
+const pad4 = n => String(n).padStart(4,'0');
+const today = () => { const d=new Date(); return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear(); };
+const relTime = ts => { const m=Math.floor((Date.now()-ts)/60000); if(m<1)return 'только что'; if(m<60)return m+' мин назад'; const h=Math.floor(m/60); if(h<24)return h+' ч назад'; return Math.floor(h/24)+' дн назад'; };
+const ld = (suffix, def) => { try { const v = localStorage.getItem(K+suffix); return v ? JSON.parse(v) : clone(def); } catch { return clone(def); } };
+
+const S = {
+  pages: ld('_PAGES', INITIAL_PAGES),
+  counter: Number(localStorage.getItem(K+'_COUNTER')) || 4,
+  db: ld('_DB', INITIAL_DB),
+  log: ld('_LOG', INITIAL_LOG),
+  view: 'page',
+  activeId: localStorage.getItem(K+'_ACTIVE') || 'page-start',
+  tpls: ld('_TPLS', []),
+  dark: ld('_DARK', false),
+  form: ld('_FORM', innerWidth < 700 ? 'tempad' : 'terminal'),
+  sidebar: true, drawer: false,
+  kbEnabled: true, kbOpen: false,
+  propsOpen: true, peek: null, modal: null, searchQ: '',
+  iconPicker: false, coverPicker: false,
+  toggles: {},
+  slash: { open:false, id:null, filter:'', idx:0 },
+  fmt: { id:null, start:0, end:0 }
+};
+try { const sv = JSON.parse(localStorage.getItem(K+'_STAT')); if (Array.isArray(sv) && sv.length) STATUSES.splice(0, STATUSES.length, ...sv); } catch {}
+const dbUiMap = {};
+const dbUi = id => dbUiMap[id] || (dbUiMap[id] = { view:'table', query:'', status:'ALL', sf:'divergence', asc:false });
+
+let saveT = null;
+function scheduleSave() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try {
+      localStorage.setItem(K+'_PAGES', JSON.stringify(S.pages));
+      localStorage.setItem(K+'_COUNTER', String(S.counter));
+      localStorage.setItem(K+'_DB', JSON.stringify(S.db));
+      localStorage.setItem(K+'_LOG', JSON.stringify(S.log));
+      localStorage.setItem(K+'_STAT', JSON.stringify(STATUSES));
+      localStorage.setItem(K+'_TPLS', JSON.stringify(S.tpls));
+      localStorage.setItem(K+'_ACTIVE', S.activeId);
+      localStorage.setItem(K+'_DARK', JSON.stringify(S.dark));
+      localStorage.setItem(K+'_FORM', JSON.stringify(S.form));
+    } catch {}
+  }, 200);
+}
+
+const activePages = () => Object.values(S.pages).filter(p => !p.trash).sort((a,b) => (a.order??0)-(b.order??0));
+const parentOf = p => (p.parent && S.pages[p.parent] && !S.pages[p.parent].trash) ? p.parent : null;
+const trashPages = () => Object.values(S.pages).filter(p => p.trash);
+const NOPAGE = { id:'__none', num:0, title:'', icon:'doc', cover:'none', blocks:[], props:{}, stamp:{ label:'' }, updatedAt:0 };
+function cur() {
+  let p = S.pages[S.activeId];
+  if (!p || p.trash) { p = activePages()[0]; if (p) S.activeId = p.id; }
+  if (!p) return NOPAGE;
+  return p;
+}
+const touch = p => { p.updatedAt = Date.now(); scheduleSave(); clearTimeout(histT); histT = setTimeout(snap, 500); };
+const blockById = id => cur().blocks.find(b => b.id === id);
+
+function toast(msg) {
+  const h = $('#toastHost'); h.innerHTML = '<div class="toast">'+esc(msg)+'</div>';
+  clearTimeout(toast.t); toast.t = setTimeout(() => { h.innerHTML = ''; }, 2200);
+}
+function audit(code, title) {
+  S.log.unshift({ id:'log-'+rid(), code, title, time:'только что', status:'НОВЫЙ' });
+  S.log = S.log.slice(0, 40); scheduleSave();
+}
+function autosize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+
+// ============================================================================
+// ОПЕРАЦИИ СО СТРАНИЦАМИ
+// ============================================================================
+function mkBlock(type, content='') {
+  const b = { id:'b-'+rid(), type, content };
+  if (type==='todo') b.checked = false;
+  if (type==='toggle') b.details = 'Скрытый текст...';
+  if (type==='code') b.language = 'text';
+  if (type==='table') b.rows = [['Название','Статус','Заметка'],['Пункт 1','','']];
+  if (type==='hr' || type==='db' || type==='pg') delete b.content;
+  return b;
+}
+
+function createPage(o={}) {
+  const num = S.counter + 1; S.counter = num;
+  const id = 'page-' + rid();
+  const blocks = (o.blocks && o.blocks.length ? o.blocks : [{ type:'p', content:'' }]).map(b => ({ ...clone(b), id:'b-'+rid() }));
+  const order = Math.max(0, ...Object.values(S.pages).map(p => p.order ?? 0)) + 1;
+  S.pages[id] = {
+    id, num, title:o.title || '', icon:o.icon || 'doc', cover:o.cover || 'none', parent:o.parent || null,
+    fav:false, trash:false, open:false, updatedAt:Date.now(), order,
+    stamp:{ label:o.stampLabel || 'Черновик', officer:'', date:today() },
+    props:{ department:'', clearance:'', branch:'', officer:'' },
+    blocks
+  };
+  if (o.kind) S.pages[id].kind = o.kind;
+  if (o.hide) S.pages[id].hide = clone(o.hide);
+  if (o.pl) S.pages[id].pl = clone(o.pl);
+  if (o.parent && S.pages[o.parent]) S.pages[o.parent].open = true;
+  audit('СТР-'+pad4(num), 'Создана страница: «'+(o.title || 'Без названия')+'»');
+  if (!o.silent) {
+    S.activeId = id; S.view = 'page'; S.drawer = false; S.modal = null; S.iconPicker = false; S.coverPicker = false;
+    renderModal(); toast('Страница создана');
+    render({ resetScroll:true });
+  }
+  scheduleSave();
+  return id;
+}
+function duplicatePage(p) {
+  createPage({ parent:p.parent, title:(p.title || 'Без названия')+' (копия)', icon:p.icon, cover:p.cover, stampLabel:p.stamp?.label, blocks:p.blocks.filter(b => b.type !== 'pg') });
+}
+function trashPage(id) {
+  const sub = rid => { const r=[rid]; Object.values(S.pages).forEach(p => { if (p.parent===rid) r.push(...sub(p.id)); }); return r; };
+  const ids = sub(id);
+  ids.forEach(i => { if (S.pages[i]) S.pages[i].trash = true; });
+  if (ids.includes(S.activeId)) { const f = activePages().find(p => !ids.includes(p.id)); if (f) S.activeId = f.id; else S.activeId = null; }
+  audit('КОРЗИНА', 'Страница перемещена в корзину: «'+(S.pages[id]?.title || 'Без названия')+'»');
+  toast('Страница в корзине'); render();
+}
+function restorePage(id) {
+  const p = S.pages[id]; if (!p) return;
+  p.trash = false; if (!(p.parent && S.pages[p.parent] && !S.pages[p.parent].trash)) p.parent = null;
+  S.activeId = id; S.view = 'page'; toast('Страница восстановлена'); render({ resetScroll:true });
+}
+function deleteForever(id) { delete S.pages[id]; toast('Страница удалена'); render(); }
+function go(view, id) {
+  S.view = view; if (id) S.activeId = id;
+  S.drawer = false; S.iconPicker = false; S.coverPicker = false; closeSlash(); hideFmt();
+  render({ resetScroll:true });
+}
+
+// ============================================================================
+// РЕДАКТОР БЛОКОВ
+// ============================================================================
+const TEXTY = ['p','h1','h2','h3','todo','ul','ol','toggle','callout','quote'];
+function ensureTrailingP(pg) {
+  const last = pg.blocks[pg.blocks.length-1];
+  if (!last || !TEXTY.includes(last.type) && last.type !== 'code') pg.blocks.push(mkBlock('p',''));
+}
+function insertBlockAfter(afterId, type='p', content='') {
+  const pg = cur(); let nb;
+  if (type === 'pg') {
+    const sub = createPage({ parent:pg.id, title:'Новая страница', silent:true });
+    nb = { id:'b-'+rid(), type:'pg', pageId:sub };
+  } else nb = mkBlock(type, content);
+  const idx = pg.blocks.findIndex(b => b.id === afterId);
+  if (idx === -1) pg.blocks.push(nb); else pg.blocks.splice(idx+1, 0, nb);
+  ensureTrailingP(pg); touch(pg);
+  render({ focus:{ id:nb.id, pos:0 } });
+  return nb.id;
+}
+function convertBlock(id, target) {
+  const pg = cur(), b = pg.blocks.find(x => x.id === id); if (!b) return;
+  closeSlash();
+  const cleaned = (b.content || '').replace(/(^|\s)\/[^\s]*$/, '$1').trimStart();
+  if (target === 'pg') {
+    const sub = createPage({ parent:pg.id, title:'Новая страница', silent:true });
+    b.type = 'pg'; b.pageId = sub; delete b.content;
+  } else {
+    const nb = mkBlock(target, cleaned);
+    Object.keys(b).forEach(k => delete b[k]); Object.assign(b, nb, { id });
+  }
+  ensureTrailingP(pg); touch(pg);
+  render({ focus:{ id, pos:(b.content||'').length } });
+}
+function removeBlock(id) {
+  const pg = cur();
+  if (pg.blocks.length <= 1) { const b = pg.blocks[0]; Object.keys(b).forEach(k => delete b[k]); Object.assign(b, mkBlock('p',''), { id }); touch(pg); render({ focus:{ id, pos:0 } }); return; }
+  const idx = pg.blocks.findIndex(b => b.id === id);
+  const prev = pg.blocks[idx-1];
+  pg.blocks.splice(idx, 1); ensureTrailingP(pg); touch(pg);
+  render(prev && typeof prev.content === 'string' ? { focus:{ id:prev.id, pos:prev.content.length } } : {});
+}
+function reorderBlocks(src, dst) {
+  if (!src || !dst || src === dst) return;
+  const pg = cur(), f = pg.blocks.findIndex(b => b.id === src), t = pg.blocks.findIndex(b => b.id === dst);
+  if (f < 0 || t < 0) return;
+  const [m] = pg.blocks.splice(f, 1); pg.blocks.splice(t, 0, m); touch(pg); render();
+}
+const MD_SHORTCUTS = [[/^###\s/,'h3'],[/^##\s/,'h2'],[/^#\s/,'h1'],[/^[-*]\s/,'ul'],[/^1\.\s/,'ol'],[/^\[\]\s/,'todo'],[/^>\s/,'quote']];
+function onBlockInput(id, value, pos, el) {
+  const pg = cur(), b = pg.blocks.find(x => x.id === id); if (!b) return;
+  if (b.type === 'p') {
+    for (const [re, t] of MD_SHORTCUTS) {
+      if (re.test(value)) {
+        closeSlash(); b.type = t; b.content = value.replace(re, ''); if (t === 'todo') b.checked = false;
+        touch(pg); render({ focus:{ id, pos:0 } }); return;
+      }
+    }
+  }
+  b.content = value; touch(pg);
+  if (el.tagName === 'TEXTAREA') autosize(el);
+  const before = value.slice(0, pos ?? value.length);
+  const m = /(^|\s)\/([^\s/]*)$/.exec(before);
+  if (m) { S.slash = { open:true, id, filter:m[2].toLowerCase(), idx:0, t0:(S.slash.open && S.slash.id === id ? S.slash.t0 : Date.now()) }; renderSlash(el); }
+  else if (S.slash.open && S.slash.id === id) closeSlash();
+}
+function pressEnterOnBlock(b, el) {
+  if (S.slash.open && S.slash.id === b.id) { const list = slashList(); const ch = list[S.slash.idx] || list[0]; if (ch) convertBlock(b.id, ch.type); else closeSlash(); return; }
+  const txt = b.content || '';
+  if (txt.trim() === '---') { const pg = cur(); b.type = 'hr'; delete b.content; touch(pg); insertBlockAfter(b.id, 'p'); return; }
+  if (['ul','ol','todo'].includes(b.type) && txt === '') { convertBlock(b.id, 'p'); return; }
+  const pos = el.selectionStart ?? txt.length;
+  const before = txt.slice(0, pos), after = txt.slice(pos);
+  b.content = before; touch(cur());
+  const nt = ['ul','ol','todo'].includes(b.type) ? b.type : 'p';
+  insertBlockAfter(b.id, nt, after);
+}
+function handleBlockKey(e, t) {
+  const b = blockById(t.dataset.blockId); if (!b) return;
+  if (S.slash.open && S.slash.id === b.id) {
+    const list = slashList();
+    if (e.key === 'ArrowDown') { e.preventDefault(); S.slash.idx = list.length ? (S.slash.idx+1) % list.length : 0; renderSlash(t); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); S.slash.idx = list.length ? (S.slash.idx-1+list.length) % list.length : 0; renderSlash(t); return; }
+  }
+  if (e.key === 'Enter' && !e.shiftKey && b.type !== 'code') { e.preventDefault(); pressEnterOnBlock(b, t); }
+  else if (e.key === 'Backspace' && (b.content || '') === '' && !['table','db','pg','hr'].includes(b.type)) {
+    e.preventDefault(); if (b.type !== 'p') convertBlock(b.id, 'p'); else removeBlock(b.id);
+  }
+}
+
+// ---- слэш-меню
+function slashList() {
+  const f = S.slash.filter;
+  return SLASH.filter(c => c.label.toLowerCase().includes(f) || c.desc.toLowerCase().includes(f) || c.keys.toLowerCase().includes(f));
+}
+function renderSlash(anchor) {
+  const h = $('#slash');
+  if (!S.slash.open) { h.innerHTML = ''; return; }
+  const list = slashList();
+  if (!list.length) { h.innerHTML = ''; return; }
+  if (S.slash.idx >= list.length) S.slash.idx = 0;
+  const r = (anchor || findBlockEl(S.slash.id) || document.body).getBoundingClientRect();
+  const kbEl = $('#kb'), lim = kbEl.firstChild ? kbEl.getBoundingClientRect().top : innerHeight, mt = $('#main').getBoundingClientRect().top;
+  const below = lim - r.bottom - 8, above = r.top - mt - 8, useBelow = below >= 170 || below >= above;
+  const maxH = Math.max(90, Math.min(300, useBelow ? below : above));
+  const w = Math.min(300, innerWidth - 16), left = Math.max(8, Math.min(innerWidth - w - 8, r.left));
+  const pos = useBelow ? 'top:'+(r.bottom + 4)+'px' : 'bottom:'+(innerHeight - r.top + 4)+'px';
+  h.innerHTML = '<div class="slash" style="left:'+left+'px;width:'+w+'px;'+pos+';max-height:'+maxH+'px">'
+    + list.map((c,i) => '<button type="button" data-act="slash-pick" data-v="'+c.type+'" class="'+(i === S.slash.idx ? 'sel' : '')+'"><span class="bg">'+(/^H\d$/.test(c.badge) ? c.badge : I(c.badge,16))+'</span><span><b>'+esc(c.label)+'</b><small>'+esc(c.desc)+'</small></span></button>').join('')
+    + '</div>';
+  const m = h.firstChild, sel = m.querySelector('.sel');
+  if (sel) { const t = sel.offsetTop, bt = t + sel.offsetHeight; if (t < m.scrollTop) m.scrollTop = t; else if (bt > m.scrollTop + m.clientHeight) m.scrollTop = bt - m.clientHeight; }
+}
+function closeSlash() { if (S.slash.open) { S.slash = { open:false, id:null, filter:'', idx:0 }; $('#slash').innerHTML = ''; } }
+
+// ---- плавающая панель форматирования
+function checkSelection(t) {
+  if (t && t.dataset && t.dataset.f === 'block' && typeof t.selectionStart === 'number' && t.selectionStart !== t.selectionEnd && t.tagName !== 'SELECT') {
+    const r = t.getBoundingClientRect();
+    S.fmt = { id:t.dataset.blockId, start:t.selectionStart, end:t.selectionEnd };
+    const x = Math.min(innerWidth - 232, Math.max(8, r.left + 16)), y = Math.max(8, r.top - 42);
+    $('#fmt').innerHTML = '<div class="fmt" style="left:'+x+'px;top:'+y+'px">'
+      + [['bold','B'],['italic','I'],['underline','U'],['strike','S'],['code','</>']].map(([a,l]) => '<button type="button" data-act="fmt" data-v="'+a+'">'+l+'</button>').join('') + '</div>';
+  } else hideFmt();
+}
+function hideFmt() { $('#fmt').innerHTML = ''; }
+function applyFmt(kind) {
+  const { id, start, end } = S.fmt; const b = id && blockById(id);
+  if (!b || start === end || typeof b.content !== 'string') return hideFmt();
+  const sel = b.content.slice(start, end);
+  const w = { bold:'**'+sel+'**', italic:'*'+sel+'*', underline:'<u>'+sel+'</u>', strike:'~~'+sel+'~~', code:'`'+sel+'`' }[kind] || sel;
+  b.content = b.content.slice(0, start) + w + b.content.slice(end); touch(cur()); hideFmt();
+  render({ focus:{ id, pos:start + w.length } });
+}
+
+// ============================================================================
+// БАЗА ДАННЫХ ВАРИАНТОВ
+// ============================================================================
+const stMeta = id => DB_STATUSES.find(s => s.id === id) || DB_STATUSES[0];
+function dbFiltered(ui) {
+  const q = ui.query.toLowerCase();
+  return S.db.filter(r => {
+    const mq = !q || r.name.toLowerCase().includes(q) || r.variantCode.toLowerCase().includes(q) || r.timeline.toLowerCase().includes(q) || r.hunter.toLowerCase().includes(q);
+    return mq && (ui.status === 'ALL' || r.status === ui.status);
+  }).sort((a,b) => {
+    let r = ui.sf === 'divergence' ? a.divergence - b.divergence : ui.sf === 'code' ? a.variantCode.localeCompare(b.variantCode) : a.name.localeCompare(b.name);
+    return ui.asc ? r : -r;
+  });
+}
+function dbHeadHTML(bid) {
+  const ui = dbUi(bid);
+  return '<div class="db-head"><div class="g">'
+    + [['table','Таблица'],['board','Доска'],['chrono','Прогресс']].map(([v,l]) => '<button type="button" class="tab '+(ui.view===v?'on':'')+'" data-act="db-view" data-bid="'+bid+'" data-v="'+v+'">'+l+'</button>').join('')
+    + '</div><div class="g"><input class="q" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="Фильтр..." data-f="dbq" data-bid="'+bid+'" value="'+esc(ui.query)+'">'
+    + '<select data-f="dbst" data-bid="'+bid+'" class="osw up" style="font-size:11px"><option value="ALL">Все ('+S.db.length+')</option>'
+    + DB_STATUSES.map(s => '<option value="'+esc(s.id)+'"'+(ui.status===s.id?' selected':'')+'>'+esc(s.id)+'</option>').join('')
+    + '</select><button type="button" class="btn acc" style="padding:3px 9px;font-size:11px" data-act="db-add" data-v="Новая">+ Задача</button></div></div>';
+}
+function dbBodyHTML(bid) {
+  const ui = dbUi(bid), rows = dbFiltered(ui), dark = S.dark;
+  if (ui.view === 'table') {
+    return '<div style="overflow-x:auto"><table><thead><tr>'
+      + '<th class="s" data-act="db-sort" data-bid="'+bid+'" data-v="code">Код</th><th>Название</th><th>Статус</th>'
+      + '<th class="s" data-act="db-sort" data-bid="'+bid+'" data-v="divergence">Прогресс</th><th class="hide-sm">Приоритет</th><th></th></tr></thead><tbody>'
+      + rows.map(r => { const m = stMeta(r.status);
+        return '<tr><td class="code">'+esc(r.variantCode)+'</td>'
+          + '<td><input type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="dbname" data-id="'+r.id+'" value="'+esc(r.name)+'" style="font-weight:500"><div style="font-size:10px;opacity:.65">'+esc(r.timeline)+'</div></td>'
+          + '<td><button type="button" class="st" data-act="db-cycle" data-id="'+r.id+'" style="background:'+(dark?m.dbg:m.bg)+';color:'+(dark?m.dfg:m.fg)+'">'+esc(r.status)+'</button></td>'
+          + '<td style="white-space:nowrap"><span class="bar"><i class="'+(r.divergence>=100?'r':'')+'" style="width:'+Math.min(100,r.divergence)+'%"></i></span><b>'+r.divergence+'%</b></td>'
+          + '<td class="hide-sm osw up" style="font-size:11px;'+(r.threat==='Срочный'?'color:var(--red);font-weight:700':'')+'">'+esc(r.threat)+'</td>'
+          + '<td style="text-align:right"><button type="button" class="btn" style="padding:1px 8px;font-size:10px" data-act="db-open" data-id="'+r.id+'">Открыть</button></td></tr>'; }).join('')
+      + '</tbody></table><button type="button" class="addrow" data-act="db-add" data-v="Новая">+ Новая задача</button></div>';
+  }
+  if (ui.view === 'board') {
+    return '<div style="overflow-x:auto"><div class="board">' + DB_STATUSES.map(st => {
+      const items = rows.filter(r => r.status === st.id);
+      return '<div class="col" data-col="'+esc(st.id)+'"><h4>'+esc(st.id)+'<span>'+items.length+'</span></h4><div style="flex:1;min-height:90px">'
+        + items.map(i => '<div class="card" draggable="true" data-card="'+i.id+'" data-act="db-open" data-id="'+i.id+'"><div class="c1"><span>'+esc(i.variantCode)+'</span><span>'+i.divergence+'%</span></div><div style="font-weight:600;line-height:1.3">'+esc(i.name)+'</div><div class="c3">'+esc(i.hunter)+'</div></div>').join('')
+        + '</div><button type="button" class="addrow" style="padding:6px 0" data-act="db-add" data-v="'+esc(st.id)+'">+ Добавить</button></div>';
+    }).join('') + '</div></div>';
+  }
+  return '<div class="chrono"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--sub);font-size:12px"><span class="osw up" style="font-weight:600;letter-spacing:.12em">Прогресс выполнения</span><span style="background:var(--red);color:#fff;padding:1px 8px;font-size:10px;font-weight:700">КРАСНАЯ ЧЕРТА: 85.0%</span></div>'
+    + rows.map(r => { const red = r.divergence >= 100;
+      return '<div class="it" data-act="db-open" data-id="'+r.id+'"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><div><b style="color:var(--acc);margin-right:8px">'+esc(r.variantCode)+'</b><b>'+esc(r.name)+'</b></div><b style="color:'+(red?'var(--ok)':'var(--acc)')+'">'+r.divergence+'% '+(red?'[готово]':'')+'</b></div><div class="ruler"><i class="'+(red?'r':'')+'" style="width:'+Math.min(100,r.divergence)+'%"></i></div></div>'; }).join('')
+    + '</div>';
+}
+function renderDb(bid, bodyOnly) {
+  const host = document.querySelector('[data-db="'+bid+'"]'); if (!host) return;
+  if (!bodyOnly || !host.firstChild) host.innerHTML = '<div class="db">'+dbHeadHTML(bid)+'<div class="db-body"></div></div>';
+  host.querySelector('.db-body').innerHTML = dbBodyHTML(bid);
+}
+const refreshAllDb = () => $$('[data-db]').forEach(h => renderDb(h.dataset.db, true));
+function updateRec(id, patch, refresh=true) {
+  const r = S.db.find(x => x.id === id); if (!r) return;
+  Object.assign(r, patch); scheduleSave();
+  if (refresh) refreshAllDb();
+}
+
+// ============================================================================
+// ОТРИСОВКА: ВЕРХНЯЯ ПАНЕЛЬ, САЙДБАР, ГЛАВНАЯ ОБЛАСТЬ
+// ============================================================================
+function applyChrome() {
+  document.body.classList.toggle('dark', S.dark);
+  document.body.classList.toggle('tempad', S.form === 'tempad');
+  const sh = $('#shell');
+  sh.classList.toggle('tempad', S.form === 'tempad'); sh.classList.toggle('terminal', S.form !== 'tempad');
+  sh.classList.toggle('nosidebar', !S.sidebar); sh.classList.toggle('drawer', S.drawer);
+}
+function blockHTML(b, idx, pg) {
+  const A = 'data-block-id="'+b.id+'" data-f="block" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
+  const c = esc(b.content ?? '');
+  let body = '';
+  switch (b.type) {
+    case 'h1': body = '<textarea '+A+' rows="1" class="h1 osw auto" placeholder="'+PH.h1+'">'+c+'</textarea>'; break;
+    case 'h2': body = '<textarea '+A+' rows="1" class="h2 osw auto" placeholder="'+PH.h2+'">'+c+'</textarea>'; break;
+    case 'h3': body = '<textarea '+A+' rows="1" class="h3 auto" placeholder="'+PH.h3+'">'+c+'</textarea>'; break;
+    case 'p': body = '<textarea '+A+' rows="1" class="pp auto" placeholder="'+esc(PH.p)+'">'+c+'</textarea>'; break;
+    case 'todo': body = '<div class="line"><button type="button" class="cb '+(b.checked?'on':'')+'" data-act="todo" data-id="'+b.id+'">'+(b.checked?I('check',14):'')+'</button><textarea '+A+' rows="1" class="'+(b.checked?'done':'')+' auto" placeholder="'+PH.todo+'">'+c+'</textarea></div>'; break;
+    case 'ul': body = '<div class="line"><span class="sq"></span><textarea '+A+' rows="1" class="auto" placeholder="'+PH.ul+'">'+c+'</textarea></div>'; break;
+    case 'ol': { let n = 1; for (let i = idx-1; i >= 0 && pg.blocks[i].type === 'ol'; i--) n++;
+      body = '<div class="line"><span class="olnum">'+n+'.</span><textarea '+A+' rows="1" class="auto" placeholder="'+PH.ol+'">'+c+'</textarea></div>'; break; }
+    case 'toggle': { const open = !!S.toggles[b.id];
+      body = '<div class="box tgl"><div class="r"><button type="button" data-act="toggle" data-id="'+b.id+'">'+I(open?'chevD':'chevR',16)+'</button><textarea '+A+' rows="1" class="auto" placeholder="'+PH.toggle+'">'+c+'</textarea></div>'
+        + (open ? '<div class="dt"><textarea class="auto" rows="2" inputmode="none" autocomplete="off" spellcheck="false" data-f="details" data-bid="'+b.id+'">'+esc(b.details||'')+'</textarea></div>' : '') + '</div>'; break; }
+    case 'callout': body = '<div class="box callout"><span class="ex">'+I('alert',18)+'</span><textarea '+A+' rows="2" class="auto" placeholder="'+PH.callout+'">'+c+'</textarea></div>'; break;
+    case 'quote': body = '<div class="quote"><textarea '+A+' rows="2" class="auto" placeholder="'+PH.quote+'">'+c+'</textarea></div>'; break;
+    case 'code': body = '<div class="box"><div class="code-h"><input type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="lang" data-bid="'+b.id+'" value="'+esc(b.language||'text')+'"><button type="button" class="osw up" data-act="copy" data-id="'+b.id+'">'+I('copy',14)+'Копировать</button></div>'
+      + '<textarea class="cd auto" rows="2" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-f="code" data-block-id="'+b.id+'" placeholder="'+PH.code+'">'+c+'</textarea></div>'; break;
+    case 'table': body = '<div class="tblw"><table><tbody>' + (b.rows||[]).map((row, ri) => '<tr>'+row.map((cell, ci) => '<td><input type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="cell" data-bid="'+b.id+'" data-r="'+ri+'" data-c="'+ci+'" value="'+esc(cell)+'"></td>').join('')+'</tr>').join('')
+      + '</tbody></table><div class="tf"><button type="button" data-act="tbl" data-id="'+b.id+'" data-v="addrow">+ Строка</button><button type="button" data-act="tbl" data-id="'+b.id+'" data-v="addcol">+ Столбец</button><button type="button" data-act="tbl" data-id="'+b.id+'" data-v="delrow">Убрать строку</button><button type="button" data-act="tbl" data-id="'+b.id+'" data-v="delcol">Убрать столбец</button></div></div>'; break;
+    case 'db': body = '<div data-db="'+b.id+'"></div>'; break;
+    case 'pg': { const sp = S.pages[b.pageId];
+      body = (sp && !sp.trash) ? '<button type="button" class="pgcard" data-act="nav-page" data-id="'+sp.id+'"><span class="ic">'+I(sp.icon,20)+'</span><span><b>'+esc(sp.title||'Без названия')+'</b><br><small style="opacity:.65">'+relTime(sp.updatedAt)+'</small></span></button>'
+        : '<div class="pgcard" style="opacity:.6;cursor:default">Страница недоступна (удалена или в корзине)</div>'; break; }
+    case 'hr': body = '<div class="hr"></div>'; break;
+  }
+  return '<div class="blk" data-bid="'+b.id+'"><div class="handles"><button type="button" title="Добавить блок ниже" data-act="add-block" data-id="'+b.id+'">'+I('plus',16)+'</button><div class="grip" draggable="true" data-grip="'+b.id+'" title="Перетащить">'+I('grip',16)+'</div><button type="button" class="mv" title="Вверх" data-act="move-block" data-v="up" data-id="'+b.id+'">'+I('arrowU',16)+'</button><button type="button" class="mv" title="Вниз" data-act="move-block" data-v="down" data-id="'+b.id+'">'+I('arrowD',16)+'</button><button type="button" title="Удалить блок" data-act="del-block" data-id="'+b.id+'">'+I('x',16)+'</button></div><div class="bd">'+body+'</div></div>';
+}
+function emptyHTML() {
+  return '<div class="page"><div class="vh">Страниц нет</div><p class="empty">Создайте страницу или начните с шаблона.</p><div class="actions"><button type="button" class="btn acc" data-act="new-page" data-id="">'+I('plus',16)+'Новая страница</button><button type="button" class="btn" data-act="modal" data-v="templates">'+I('layout',16)+'Из шаблона</button></div></div>';
+}
+function ensureVisible(el) {
+  const m = $('#main'); if (!m || !el || !m.contains(el)) return;
+  const r = el.getBoundingClientRect(), mr = m.getBoundingClientRect();
+  if (r.bottom > mr.bottom - 10) m.scrollTop += r.bottom - mr.bottom + 10; else if (r.top < mr.top + 10) m.scrollTop -= mr.top - r.top + 10;
+}
+function renderMain() {
+  const m = $('#main');
+  if (S.view === 'home') m.innerHTML = homeHTML();
+  else if (S.view === 'inbox') m.innerHTML = inboxHTML();
+  else if (S.view === 'trash') m.innerHTML = trashHTML();
+  else m.innerHTML = activePages().length ? pageHTML(cur()) : emptyHTML();
+  $$('[data-db]', m).forEach(h => renderDb(h.dataset.db));
+  $$('textarea.auto', m).forEach(autosize);
+}
+function findBlockEl(id) { return id ? document.querySelector('[data-block-id="'+id+'"]') : null; }
+function render(o={}) {
+  const m = $('#main'), st = m ? m.scrollTop : 0;
+  applyChrome(); renderTop(); renderSide(); renderMain();
+  m.scrollTop = o.resetScroll ? 0 : st;
+  if (o.focus) { const el = findBlockEl(o.focus.id); if (el) { el.focus({ preventScroll:true }); try { el.setSelectionRange(o.focus.pos ?? 0, o.focus.pos ?? 0); } catch {} ensureVisible(el); } }
+  else if (o.focusTitle) { const t = $('[data-f="title"]'); if (t) t.focus(); }
+  renderKb(); if (S.view === 'page') { const p0 = cur(); if (H.id !== p0.id) { H = { id:p0.id, st:[], i:-1 }; snap(); } } selBlk(S.selId); scheduleSave();
+}
+
+const ptitle = p => p.title || 'Без названия';
+
+// ---- история изменений (отмена / повтор)
+let H = { id:null, st:[], i:-1 }, histT = null;
+function snap() {
+  const p = cur(); if (H.id !== p.id) H = { id:p.id, st:[], i:-1 };
+  const s = JSON.stringify({ t:p.title, b:p.blocks });
+  if (H.st[H.i] === s) return;
+  H.st = H.st.slice(0, H.i + 1); H.st.push(s); if (H.st.length > 80) H.st.shift(); H.i = H.st.length - 1;
+}
+function undo(d) {
+  if (S.view !== 'page') return;
+  clearTimeout(histT); snap();
+  const n = H.i + d;
+  if (n < 0 || n >= H.st.length) { toast(d < 0 ? 'Нечего отменять' : 'Нечего повторять'); return; }
+  H.i = n; const o = JSON.parse(H.st[n]), p = cur(); p.title = o.t; p.blocks = o.b; touch(p); render();
+}
+
+function renderTop() {
+  const b = (a, ic, t, v) => '<button type="button" class="tbtn" data-act="'+a+'"'+(v?' data-v="'+v+'"':'')+' title="'+t+'" aria-label="'+t+'">'+I(ic,18)+'</button>';
+  $('#top').innerHTML = b('toggle-side','menu','Меню') + '<span class="brand">Заметки <b>//</b> личное</span>'
+    + b('undo','undo','Отменить') + b('redo','redo','Повторить') + b('modal','search','Поиск','search') + b('modal','more','Действия','menu');
+}
+function treeHTML(parent, depth) {
+  return activePages().filter(p => parentOf(p) === parent).map(pg => {
+    const subs = activePages().some(p => parentOf(p) === pg.id), sel = S.view === 'page' && S.activeId === pg.id;
+    return '<div><div class="row'+(sel?' on':'')+'" data-kind="'+(pg.kind || 'page')+'" style="padding-left:'+(6+depth*16)+'px" data-act="nav-page" data-id="'+pg.id+'">'
+      + '<button type="button" class="tg" data-act="toggle-open" data-id="'+pg.id+'" style="visibility:'+(subs?'visible':'hidden')+'" aria-label="Развернуть">'+I(pg.open?'chevD':'chevR',14)+'</button>'
+      + '<span class="ic">'+I(pg.icon,17)+'</span><span class="tt" data-tt="'+pg.id+'">'+esc(ptitle(pg))+'</span>'+(pg.kind && pg.kind !== 'page' ? '<span class="kc">'+activePages().filter(q => parentOf(q) === pg.id).length+'</span>' : '')
+      + '<span class="ra"><button type="button" title="Вложенная страница" data-act="new-page" data-id="'+pg.id+'">'+I('plus',15)+'</button><button type="button" title="В корзину" data-act="trash-page" data-id="'+pg.id+'">'+I('trash',15)+'</button></span></div>'
+      + (pg.open ? treeHTML(pg.id, depth+1) : '') + '</div>';
+  }).join('');
+}
+function renderSide() {
+  const newCnt = S.log.filter(l => l.status === 'НОВЫЙ').length, favs = activePages().filter(p => p.fav);
+  const nav = (v, ic, l, cnt) => '<button type="button" class="nav'+(S.view===v?' on':'')+'" data-act="nav-view" data-v="'+v+'">'+I(ic,18)+'<span>'+l+'</span>'+(cnt?'<span class="cnt">'+cnt+'</span>':'')+'</button>';
+  const act = (v, ic, l, extra) => '<button type="button" class="nav" data-act="modal" data-v="'+v+'">'+I(ic,18)+'<span>'+l+'</span>'+(extra||'')+'</button>';
+  $('#side').innerHTML = '<div class="side-new"><button type="button" class="btn acc" style="width:100%;justify-content:center" data-act="new-page" data-id="">'+I('plus',17)+'Новая страница</button><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn" style="flex:1;justify-content:center" data-act="new-kind" data-v="folder" data-id="">'+I('folder',15)+'Папка</button><button type="button" class="btn" style="flex:1;justify-content:center" data-act="new-kind" data-v="box" data-id="">'+I('box',15)+'Коробка</button></div></div>'
+    + nav('home','home','Главная') + nav('inbox','inbox','Журнал',newCnt)
+    + act('search','search','Поиск','<kbd>Ctrl K</kbd>') + act('templates','layout','Шаблоны')
+    + (favs.length ? '<div class="side-sec">Избранное</div>' + favs.map(p => '<div class="row'+(S.view==='page'&&S.activeId===p.id?' on':'')+'" data-act="nav-page" data-id="'+p.id+'"><span class="tg"></span><span class="ic">'+I(p.icon,17)+'</span><span class="tt">'+esc(ptitle(p))+'</span></div>').join('') : '')
+    + '<div class="side-sec"><span>Страницы</span><button type="button" data-act="new-page" data-id="" title="Новая страница" aria-label="Новая страница">'+I('plus',16)+'</button></div>'
+    + '<div style="flex:1">'+treeHTML(null,0)+'</div>'
+    + '<div class="side-foot">'+nav('trash','trash','Корзина',trashPages().length||0)+act('export','download','Экспорт и импорт')+'</div>';
+}
+function propsList(pg) {
+  if (!pg.pl) pg.pl = [['department','Проект'],['clearance','Приоритет'],['branch','Срок'],['officer','Ответственный']].map(([k,l]) => ({ id:'p-'+k, label:l, value:(pg.props && pg.props[k]) || '' }));
+  return pg.pl;
+}
+function pageHTML(pg) {
+  const cov = COVERS.find(c => c.id === pg.cover) || COVERS[0], hid = pg.hide || {}, st = pg.stamp && pg.stamp.label, SM = STATUSES.find(x => x.id === st) || STATUSES[0];
+  const crumbs = []; let p = pg; while (p && parentOf(p)) { p = S.pages[parentOf(p)]; crumbs.unshift(p); }
+  const bt = (a, ic, t, on, id) => '<button type="button" class="tbtn'+(on?' on st':'')+'" data-act="'+a+'"'+(id?' data-id="'+id+'"':'')+' title="'+t+'" aria-label="'+t+'">'+I(ic,18)+'</button>';
+  const words = pg.blocks.reduce((n, b) => n + (typeof b.content === 'string' && b.content.trim() ? b.content.trim().split(/\s+/).length : 0), 0);
+  return '<div class="page"><div class="crumbs">'
+    + crumbs.map(c => '<button type="button" data-act="nav-page" data-id="'+c.id+'">'+esc(ptitle(c))+'</button><span>/</span>').join('')
+    + '<span class="cur">'+esc(ptitle(pg))+'</span><span class="pagetools">'+bt('fav','star','Избранное',pg.fav)+bt('dup','copy','Дублировать')+bt('save-tpl','bookmark','Сохранить страницу как шаблон')+bt('trash-page','trash','В корзину',false,pg.id)+'</span></div>'
+    + (cov.id !== 'none' ? '<div class="cover" style="'+cov.css+'"><span class="badge">'+esc(cov.name)+'</span><button type="button" class="covx" data-act="set-cover" data-v="none" title="Убрать обложку">'+I('x',16)+'</button></div>' : '')
+    + (hid.icon?'':'<div class="hdr"><button type="button" class="iconbtn'+(cov.id!=='none'?' hasc':'')+'" data-act="icon-picker" title="Сменить значок">'+I(pg.icon,30)+'</button></div>')
+    + '<div class="addbar"><button type="button" class="btn" data-act="cover-picker">'+I('image',16)+'Обложка</button>'
+    + [['icon','Значок'],['status','Статус'],['props','Свойства']].map(([k,l]) => hid[k] ? '<button type="button" class="btn" data-act="el-show" data-v="'+k+'">'+I('plus',15)+l+'</button>' : '').join('')+'</div>'
+    + (S.iconPicker ? '<div class="picker"><div class="glyphs">'+PAGE_ICONS.map(g => '<button type="button" class="'+(pg.icon===g?'on':'')+'" data-act="set-icon" data-v="'+g+'" aria-label="'+g+'">'+I(g,20)+'</button>').join('')+'</div><div style="margin-top:8px"><button type="button" class="btn red" data-act="el-hide" data-v="icon">'+I('trash',15)+'Убрать значок</button></div></div>' : '')
+    + (S.coverPicker ? '<div class="picker"><div class="covers">'+COVERS.map(c => '<button type="button" class="chip'+(pg.cover===c.id?' on':'')+'" data-act="set-cover" data-v="'+c.id+'"><span class="swatch" style="'+c.css+'"></span>'+esc(c.name)+'</button>').join('')+'</div></div>' : '')
+    + '<textarea class="title auto" rows="1" data-f="title" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Без названия">'+esc(pg.title)+'</textarea>'
+    + (hid.status ? '' : '<div class="stampwrap"><span class="stamp" style="color:'+SM.color+'">'+esc(SM.id)+'</span><div class="chips">'+STATUSES.map(x => '<button type="button" class="chip'+(st===x.id?' on':'')+'" data-act="set-stamp" data-v="'+esc(x.id)+'">'+esc(x.id)+'</button>').join('')+'<button type="button" class="chip" data-act="status-edit" title="Настроить статусы">'+I('more',14)+'</button></div></div>'
+      + (S.statusEdit ? '<div class="picker">'+STATUSES.map((x,i) => '<div class="strow"><input type="color" data-f="stcol" data-i="'+i+'" value="'+x.color+'"><input type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="stname" data-i="'+i+'" data-old="'+esc(x.id)+'" value="'+esc(x.id)+'"><button type="button" class="tbtn" data-act="status-del" data-v="'+i+'" title="Удалить статус">'+I('trash',15)+'</button></div>').join('')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn" data-act="status-add">'+I('plus',15)+'Статус</button><button type="button" class="btn red" data-act="el-hide" data-v="status">Убрать со страницы</button></div></div>' : ''))
+    + (hid.props ? '' : '<div class="props"><div class="props-h"><button type="button" data-act="props-toggle"><span>Свойства</span>'+I(S.propsOpen?'chevD':'chevR',15)+'</button><button type="button" class="tbtn" data-act="el-hide" data-v="props" title="Убрать блок свойств">'+I('x',15)+'</button></div>'
+      + (S.propsOpen ? '<div class="props-b2">'+propsList(pg).map(r => '<div class="prow"><input class="plab" type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="pl" data-pid="'+r.id+'" value="'+esc(r.label)+'"><input class="pinput" type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="pv" data-pid="'+r.id+'" value="'+esc(r.value)+'" placeholder="—"><button type="button" data-act="prop-del" data-id="'+r.id+'" title="Удалить свойство">'+I('x',15)+'</button></div>').join('')+'<button type="button" class="addrow" data-act="prop-add" style="padding:8px 0">+ Свойство</button></div>' : '') + '</div>')
+    + ((pg.kind && pg.kind !== 'page') ? '<div class="kids">'+activePages().filter(q => parentOf(q) === pg.id).map(q => '<button type="button" class="pgcard" data-act="nav-page" data-id="'+q.id+'"><span class="ic">'+I(q.icon,20)+'</span><span><b>'+esc(ptitle(q))+'</b></span></button>').join('')+'<button type="button" class="addrow" data-act="new-page" data-id="'+pg.id+'">+ Страница сюда</button></div>' : '')
+    + '<div id="blocks">'+pg.blocks.map((b,i) => blockHTML(b,i,pg)).join('')+'</div>'
+    + '<button type="button" class="addend" data-act="add-end">'+I('plus',15)+'Добавить блок</button>'
+    + '<div class="foot">Изменено '+relTime(pg.updatedAt)+' · блоков: '+pg.blocks.length+' · слов: '+words+'</div></div>';
+}
+function homeHTML() {
+  const pages = activePages(), recent = [...pages].sort((a,b) => b.updatedAt - a.updatedAt).slice(0,6), favs = pages.filter(p => p.fav);
+  const done = S.db.filter(r => r.status === 'Готово').length;
+  const row = p => '<button type="button" class="res" data-act="nav-page" data-id="'+p.id+'"><span class="ic">'+I(p.icon,19)+'</span><span><b>'+esc(ptitle(p))+'</b><small>'+relTime(p.updatedAt)+'</small></span></button>';
+  const stat = (n, l) => '<div class="stat"><b>'+n+'</b><span>'+l+'</span></div>';
+  return '<div class="page"><div class="cover" style="'+COVERS[1].css+';margin-top:14px"></div><div class="vh">Главная</div>'
+    + '<div class="cards">'+stat(pages.length,'Страниц')+stat(S.db.length,'Задач')+stat(done,'Выполнено')+stat(S.log.filter(l => l.status==='НОВЫЙ').length,'Новых событий')+'</div>'
+    + '<div class="actions"><button type="button" class="btn acc" data-act="new-page" data-id="">'+I('plus',16)+'Новая страница</button><button type="button" class="btn" data-act="modal" data-v="templates">'+I('layout',16)+'Из шаблона</button></div>'
+    + (favs.length ? '<div class="vh">Избранное</div>'+favs.map(row).join('') : '')
+    + '<div class="vh">Недавние</div>'+recent.map(row).join('')+'</div>';
+}
+function inboxHTML() {
+  return '<div class="page"><div class="vh">Журнал активности</div>'
+    + '<div class="actions"><button type="button" class="btn" data-act="log-all">'+I('check',16)+'Прочитать все</button><button type="button" class="btn red" data-act="log-clear">'+I('trash',16)+'Очистить</button></div>'
+    + (S.log.length ? S.log.map(l => '<div class="logit"><span class="cd">'+esc(l.code)+'</span><div style="flex:1;min-width:0"><div>'+esc(l.title)+'</div><div class="tm">'+esc(l.time)+'</div></div>'+(l.status==='НОВЫЙ'?'<span class="pill new">новое</span><button type="button" class="btn" style="padding:4px 9px" data-act="log-ok" data-id="'+l.id+'" title="Прочитано">'+I('check',15)+'</button>':'')+'</div>').join('') : '<p class="empty">Журнал пуст.</p>')+'</div>';
+}
+function trashHTML() {
+  const t = trashPages();
+  return '<div class="page"><div class="vh">Корзина</div>'
+    + (t.length ? '<div class="actions"><button type="button" class="btn red" data-act="empty-trash">'+I('trash',16)+'Очистить корзину</button></div>'
+      + t.map(p => '<div class="logit"><span class="ic">'+I(p.icon,19)+'</span><div style="flex:1;min-width:0"><b>'+esc(ptitle(p))+'</b></div><button type="button" class="btn" data-act="restore" data-id="'+p.id+'" title="Восстановить">'+I('undo',16)+'</button><button type="button" class="btn red" data-act="del-forever" data-id="'+p.id+'" title="Удалить навсегда">'+I('x',16)+'</button></div>').join('')
+      : '<p class="empty">Корзина пуста.</p>')+'</div>';
+}
+function addRec(status) {
+  const n = Math.floor(100 + Math.random()*899);
+  const rec = { id:'t-'+rid(), variantCode:'T-'+n, name:'Новая задача', timeline:'Общее', status, threat:'Средний', divergence:0, hunter:'', notes:'' };
+  S.db.unshift(rec); S.peek = rec.id; audit(rec.variantCode, 'Добавлена задача '+rec.variantCode); toast('Добавлена задача '+rec.variantCode);
+  refreshAllDb(); renderPeek(); scheduleSave();
+}
+
+// ============================================================================
+// БОКОВАЯ КАРТОЧКА ДОСЬЕ И МОДАЛЬНЫЕ ОКНА
+// ============================================================================
+function renderPeek() {
+  const h = $('#peekHost'), r = S.db.find(x => x.id === S.peek);
+  if (!r) { h.innerHTML = ''; return; }
+  const fld = (k,l) => '<label class="fl">'+l+'</label><input type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="peek" data-k="'+k+'" value="'+esc(r[k])+'">';
+  h.innerHTML = '<div class="peek"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Задача <span style="color:var(--acc)">'+esc(r.variantCode)+'</span></h3><button type="button" class="btn" data-act="peek-close">'+I('x',16)+'</button></div>'
+    + fld('variantCode','Код') + fld('name','Название') + fld('timeline','Раздел') + fld('hunter','Ответственный')
+    + '<label class="fl">Статус</label><select data-f="peek" data-k="status">'+DB_STATUSES.map(s => '<option value="'+esc(s.id)+'"'+(r.status===s.id?' selected':'')+'>'+esc(s.id)+'</option>').join('')+'</select>'
+    + '<label class="fl">Приоритет</label><select data-f="peek" data-k="threat">'+THREATS.map(t => '<option'+(r.threat===t?' selected':'')+'>'+t+'</option>').join('')+'</select>'
+    + '<label class="fl">Прогресс: <b id="pkdv">'+r.divergence+'%</b></label><input type="range" min="0" max="100" step="0.1" data-f="peek" data-k="divergence" value="'+r.divergence+'" style="accent-color:var(--acc)">'
+    + '<div class="ruler"><i id="pkbar" class="'+(r.divergence>=100?'r':'')+'" style="width:'+Math.min(100,r.divergence)+'%"></i></div>'
+    + '<label class="fl">Заметки</label><textarea inputmode="none" autocomplete="off" spellcheck="false" data-f="peek" data-k="notes">'+esc(r.notes)+'</textarea>'
+    + '<div style="margin-top:14px"><button type="button" class="btn red" data-act="rec-del" data-id="'+r.id+'">Удалить задачу</button></div></div>';
+}
+function searchResultsHTML() {
+  const q = S.searchQ.trim().toLowerCase(), out = [];
+  activePages().forEach(p => {
+    const tm = (p.title||'').toLowerCase().includes(q);
+    let snip = '';
+    if (q) { for (const b of p.blocks) { const t = typeof b.content === 'string' ? b.content : ''; const i = t.toLowerCase().indexOf(q); if (i >= 0) { snip = '…'+t.slice(Math.max(0,i-24), i+60)+'…'; break; } } }
+    if (!q || tm || snip) out.push('<button type="button" class="res" data-act="nav-page" data-id="'+p.id+'"><span class="ic">'+I(p.icon,19)+'</span><span><b>'+esc(p.title||'Без названия')+'</b><small>'+(snip?esc(snip):'Страница')+'</small></span></button>');
+  });
+  if (q) S.db.filter(r => [r.name,r.variantCode,r.timeline,r.hunter,r.notes].some(v => String(v).toLowerCase().includes(q)))
+    .forEach(r => out.push('<button type="button" class="res" data-act="db-open" data-id="'+r.id+'"><span class="ic">'+I('grid',19)+'</span><span><b>'+esc(r.variantCode)+' — '+esc(r.name)+'</b><small>Задачи · '+esc(r.timeline)+'</small></span></button>'));
+  return out.length ? out.join('') : '<p style="opacity:.6;padding:8px">Ничего не найдено в архиве.</p>';
+}
+function mdText() {
+  const p = cur(); let o = '# '+(p.title||'Без названия')+'\n\n'; let n = 0;
+  p.blocks.forEach(b => {
+    if (b.type !== 'ol') n = 0;
+    if (b.type==='h1') o += '# '+b.content+'\n\n'; else if (b.type==='h2') o += '## '+b.content+'\n\n'; else if (b.type==='h3') o += '### '+b.content+'\n\n';
+    else if (b.type==='todo') o += '- ['+(b.checked?'x':' ')+'] '+b.content+'\n'; else if (b.type==='ul') o += '- '+b.content+'\n';
+    else if (b.type==='ol') o += (++n)+'. '+b.content+'\n'; else if (b.type==='quote') o += '> '+b.content+'\n\n';
+    else if (b.type==='callout') o += '> **Важно:** '+b.content+'\n\n'; else if (b.type==='code') o += '```'+(b.language||'')+'\n'+b.content+'\n```\n\n';
+    else if (b.type==='toggle') o += '### '+b.content+'\n'+(b.details||'')+'\n\n'; else if (b.type==='hr') o += '---\n\n'; else if (b.type==='p') o += b.content+'\n\n';
+    else if (b.type==='table' && b.rows) { o += '| '+b.rows[0].join(' | ')+' |\n|'+b.rows[0].map(()=>'---').join('|')+'|\n'; b.rows.slice(1).forEach(r => o += '| '+r.join(' | ')+' |\n'); o += '\n'; }
+  });
+  return o;
+}
+function renderModal() {
+  const h = $('#modalHost'); const m = S.modal;
+  if (!m) { h.innerHTML = ''; return; }
+  const wrap = (t, body) => '<div class="mbg" data-act="close-modal-bg"><div class="modal"><div class="mh"><span>'+t+'</span><button type="button" class="btn" data-act="close-modal">'+I('x',16)+'</button></div><div class="mb">'+body+'</div></div></div>';
+  if (m === 'search') h.innerHTML = wrap('Поиск', '<input class="big" type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="qsearch" placeholder="Введите запрос..." value="'+esc(S.searchQ)+'"><div id="sres" style="margin-top:10px">'+searchResultsHTML()+'</div>');
+  else if (m === 'blocks') h.innerHTML = wrap('Добавить блок', SLASH.map(c => '<button type="button" class="tpl" data-act="pick-block" data-v="'+c.type+'"><span class="tic">'+(/^H\d$/.test(c.badge) ? c.badge : I(c.badge,20))+'</span><b>'+esc(c.label)+'</b><div style="font-size:12px;opacity:.75;margin-top:4px">'+esc(c.desc)+'</div></button>').join(''));
+  else if (m === 'templates') h.innerHTML = wrap('Шаблоны',
+    '<div class="tsec">Мои шаблоны</div>'
+    + (S.tpls.length ? S.tpls.map(t => '<div class="tpl utpl"><span class="tic">'+I(t.icon,20)+'</span><input class="tname" type="text" inputmode="none" autocomplete="off" spellcheck="false" data-f="tplname" data-id="'+t.id+'" value="'+esc(t.name)+'"><button type="button" class="btn acc" data-act="tpl" data-id="'+t.id+'">Создать</button><button type="button" class="btn red" data-act="tpl-del" data-id="'+t.id+'" title="Удалить шаблон">'+I('x',16)+'</button></div>').join('') : '<p class="empty" style="margin:0 0 8px">Пока нет. Откройте страницу и сохраните её как шаблон.</p>')
+    + (activePages().length ? '<button type="button" class="btn" style="width:100%;justify-content:center;margin:4px 0 16px" data-act="save-tpl">'+I('bookmark',16)+'Сохранить текущую страницу как шаблон</button>' : '')
+    + '<div class="tsec">Готовые шаблоны</div>'
+    + TEMPLATES.map(t => '<button type="button" class="tpl" data-act="tpl" data-id="'+t.id+'"><span class="tic">'+I(t.icon,20)+'</span><b>'+esc(t.name)+'</b><div style="font-size:12px;opacity:.75;margin-top:4px">'+esc(t.desc)+'</div></button>').join(''));
+  else if (m === 'menu') { const r = (a, ic, l, v, sub) => '<button type="button" class="tpl mrow" data-act="'+a+'"'+(v?' data-v="'+v+'"':'')+'><span class="tic">'+I(ic,20)+'</span><b>'+l+'</b>'+(sub?'<span class="msub">'+sub+'</span>':'')+'</button>';
+    h.innerHTML = wrap('Действия', r('modal','layout','Шаблоны','templates') + r('save-tpl','bookmark','Сохранить страницу как шаблон') + r('export-json','download','Резервная копия (.json)','','сохранить сейчас') + r('modal','download','Экспорт и импорт','export') + r('nav-view','inbox','Журнал активности','inbox') + r('nav-view','trash','Корзина','trash') + r('dark',S.dark?'sun':'moon','Тема','',S.dark?'тёмная':'светлая') + r('kb-toggle','keyboard','Встроенная клавиатура','',S.kbEnabled?'вкл':'выкл') + r('form',S.form==='tempad'?'monitor':'phone','Режим интерфейса','',S.form==='tempad'?'телефон':'компьютер')); }
+  else if (m === 'export') h.innerHTML = wrap('Экспорт и импорт', '<div style="font-size:12px;opacity:.75;margin-bottom:6px">Предпросмотр текущей страницы (Markdown):</div><textarea class="mdprev" readonly>'+esc(mdText())+'</textarea>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn acc" data-act="export-md">'+I('download',16)+' .md</button><button type="button" class="btn" data-act="copy-md">'+I('copy',16)+' Копировать MD</button><button type="button" class="btn" data-act="export-json">'+I('download',16)+' Весь архив .json</button><button type="button" class="btn" data-act="import-json">'+I('upload',16)+' Импорт .json</button></div><input type="file" id="imp" accept=".json,application/json" style="display:none">');
+  const q = $('[data-f="qsearch"]'); if (q) q.focus();
+}
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type })); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// ВСТРОЕННАЯ КЛАВИАТУРА ТЕМПАДА
+// ============================================================================
+const KB = { lang:'ru', sym:false, shift:1 };
+
+const lastFocus = { el:null, blockId:null, kind:'generic' };
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+function resolveTarget() {
+  if (lastFocus.el && document.contains(lastFocus.el)) return lastFocus.el;
+  if (lastFocus.blockId) { const e = findBlockEl(lastFocus.blockId); if (e) { lastFocus.el = e; return e; } }
+  return null;
+}
+function fireInput(el) { el.dispatchEvent(new Event('input', { bubbles:true })); }
+function kbInsert(ch) {
+  const el = resolveTarget(); if (!el) return; el.focus({ preventScroll:true });
+  const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
+  el.setRangeText(ch, s, e, 'end'); fireInput(el);
+  const el2 = resolveTarget(); if (el2) { try { el2.setSelectionRange(s + ch.length, s + ch.length); } catch {} }
+}
+function kbBackspace() {
+  const el = resolveTarget(); if (!el) return; el.focus({ preventScroll:true });
+  const s = el.selectionStart ?? 0, e = el.selectionEnd ?? 0;
+  if (s === 0 && e === 0 && el.dataset.f === 'block') {
+    const b = blockById(el.dataset.blockId); if (!b) return;
+    if (b.type !== 'p') convertBlock(b.id, 'p'); else removeBlock(b.id); return;
+  }
+  if (s === e) { if (s === 0) return; el.setRangeText('', s-1, s, 'end'); } else el.setRangeText('', s, e, 'end');
+  fireInput(el);
+}
+function kbEnter() {
+  const el = resolveTarget(); if (!el) return;
+  const f = el.dataset.f;
+  if (f === 'title') { const b0 = cur().blocks[0]; if (b0) { const x = findBlockEl(b0.id); if (x) x.focus(); } }
+  else if (f === 'block') { const b = blockById(el.dataset.blockId); if (!b) return; if (b.type === 'code') kbInsert('\n'); else pressEnterOnBlock(b, el); }
+  else if (f === 'qsearch') { const first = $('#sres .res'); if (first) first.click(); }
+  else if (el.tagName === 'TEXTAREA') kbInsert('\n');
+  else { el.blur(); S.kbOpen = false; renderKb(); }
+}
+function kbQuick(t) {
+  const pg = cur();
+  if (lastFocus.kind === 'block' && lastFocus.blockId) { const b = blockById(lastFocus.blockId); if (b) { convertBlock(b.id, b.type === t ? 'p' : t); return; } }
+  const last = pg.blocks[pg.blocks.length - 1]; if (last) insertBlockAfter(last.id, t);
+}
+
+const kbP = new Map();
+function kbMove(d) {
+  const el = resolveTarget(); if (!el) return; el.focus({ preventScroll:true });
+  const len = String(el.value ?? '').length, n = (el.selectionStart ?? 0) + d;
+  if (el.dataset.f === 'block' && (n < 0 || n > len)) {
+    const pg = cur(), i = pg.blocks.findIndex(b => b.id === el.dataset.blockId), nb = pg.blocks[i + d], x = nb && findBlockEl(nb.id);
+    if (x) { x.focus({ preventScroll:true }); const p = d < 0 ? x.value.length : 0; try { x.setSelectionRange(p, p); } catch {} ensureVisible(x); }
+    return;
+  }
+  const p = Math.max(0, Math.min(len, n)); try { el.setSelectionRange(p, p); } catch {}
+}
+function kbTool(id) {
+  if (id === '/') return kbInsert('/');
+  if (id === 'UNDO') return undo(-1);
+  if (id === 'REDO') return undo(1);
+  const pg = cur(), bid = S.selId || lastFocus.blockId, i = pg.blocks.findIndex(b => b.id === bid);
+  if (id === 'UP' || id === 'DOWN') {
+    const j = i + (id === 'UP' ? -1 : 1); if (i < 0 || j < 0 || j >= pg.blocks.length) return;
+    const x = findBlockEl(bid), pos = x && x.selectionStart || 0;
+    [pg.blocks[i], pg.blocks[j]] = [pg.blocks[j], pg.blocks[i]]; touch(pg); render({ focus:{ id:bid, pos } }); return;
+  }
+  if (id === 'DEL') { if (bid && i >= 0) removeBlock(bid); return; }
+  kbQuick(id);
+}
+function renderKb() {
+  const h = $('#kb');
+  if (!(S.kbEnabled && S.kbOpen)) { h.className = ''; h.innerHTML = ''; return; }
+  h.className = 'kb';
+  const rows = KB.sym ? KB_LAYOUTS.sy : KB_LAYOUTS[KB.lang];
+  const tools = [['UNDO','undo'],['REDO','redo'],['/','slash'],['todo','checkbox'],['h1','H1'],['h2','H2'],['h3','H3'],['ul','list'],['ol','olist'],['quote','quote'],['callout','alert'],['code','code'],['hr','hr'],['UP','arrowU'],['DOWN','arrowD'],['DEL','trash']];
+  let o = '<div class="rw tools"><div class="tl">'+tools.map(([id, ic]) => '<button type="button" class="key func sm" data-k="T:'+id+'">'+(/^H\d$/.test(ic) ? ic : I(ic,18))+'</button>').join('')+'</div>'
+    + '<div class="tfix"><button type="button" class="key func sm" data-k="LEFT">'+I('arrowL',18)+'</button><button type="button" class="key func sm" data-k="RIGHT">'+I('arrowR',18)+'</button><button type="button" class="key go" data-k="CLOSE">Готово</button></div></div>';
+  rows.forEach((row, ri) => {
+    o += '<div class="rw">';
+    if (ri === 2 && !KB.sym) o += '<button type="button" class="key func f13'+(KB.shift===2?' caps':KB.shift===1?' on':'')+'" data-k="SH">'+I('shift',19)+'</button>';
+    [...row].forEach(raw => { const d = KB.shift > 0 && !KB.sym ? raw.toUpperCase() : raw; o += '<button type="button" class="key" data-k="'+esc(d)+'">'+esc(d)+'<span class="pop">'+esc(d)+'</span></button>'; });
+    if (ri === 2) o += '<button type="button" class="key func f13" data-k="BS">'+I('backspace',20)+'</button>';
+    o += '</div>';
+  });
+  o += '<div class="rw"><button type="button" class="key func" style="flex:1.3" data-k="SY">'+(KB.sym ? (KB.lang==='ru'?'АБВ':'ABC') : '?123')+'</button>'
+    + '<button type="button" class="key" data-k="COMMA">,</button><button type="button" class="key func f11" data-k="LG">'+(KB.lang==='ru'?'РУ':'EN')+'</button>'
+    + '<button type="button" class="key f42 osw up" style="font-size:11px;letter-spacing:.14em" data-k="SPACE">ПРОБЕЛ</button>'
+    + '<button type="button" class="key" data-k="DOT">.</button><button type="button" class="key go f15" style="height:42px;flex:1.5;padding:0" data-k="EN">'+I('enter',20)+'</button></div>';
+  h.innerHTML = o;
+}
+function kbPress(e, el) {
+  const k = el.dataset.k, st = { el, k, hold:null, rep:null, caps:false, alt:false };
+  kbP.set(e.pointerId, st); buzz(); el.classList.add('pressed');
+  const rep = (fn, d) => { fn(); st.hold = setTimeout(() => { st.rep = setInterval(fn, d); }, 380); };
+  if (k === 'BS') return rep(kbBackspace, 60);
+  if (k === 'LEFT' || k === 'RIGHT') { const d = k === 'LEFT' ? -1 : 1; return rep(() => kbMove(d), 70); }
+  if (k === 'SH') st.hold = setTimeout(() => { st.caps = true; KB.shift = 2; buzz(); el.classList.add('caps'); }, 420);
+  else if (ALT[k]) st.hold = setTimeout(() => { st.alt = true; el.classList.add('alt'); const p = el.querySelector('.pop'); if (p) p.textContent = ALT[k]; buzz(); }, 360);
+}
+function kbRelease(e, cancel) {
+  const st = kbP.get(e.pointerId); if (!st) return; kbP.delete(e.pointerId);
+  clearTimeout(st.hold); clearInterval(st.rep);
+  const { el, k } = st; el.classList.remove('pressed','alt');
+  if (cancel || k === 'BS' || k === 'LEFT' || k === 'RIGHT') { if (st.caps) renderKb(); return; }
+  if (k === 'SH') { if (st.caps) { renderKb(); return; } KB.shift = KB.shift === 2 ? 0 : (KB.shift === 0 ? 1 : 0); renderKb(); return; }
+  if (k === 'SY') { KB.sym = !KB.sym; renderKb(); return; }
+  if (k === 'LG') { KB.lang = KB.lang === 'ru' ? 'en' : 'ru'; KB.sym = false; renderKb(); return; }
+  if (k === 'EN') { kbEnter(); KB.shift = 1; renderKb(); return; }
+  if (k === 'CLOSE') { S.kbOpen = false; const t = resolveTarget(); if (t) t.blur(); renderKb(); return; }
+  if (k.startsWith('T:')) { kbTool(k.slice(2)); return; }
+  if (k === 'SPACE') { kbInsert(' '); return; }
+  if (k === 'COMMA') { kbInsert(','); return; }
+  if (k === 'DOT') { kbInsert('.'); KB.shift = 1; renderKb(); return; }
+  const out = st.alt && ALT[k] ? ALT[k] : k; kbInsert(out);
+  const before = KB.shift;
+  if (KB.shift === 1 && !KB.sym && out.length === 1 && /\p{L}/u.test(out)) KB.shift = 0;
+  if (out === '!' || out === '?') KB.shift = 1;
+  if (KB.shift !== before) renderKb();
+}
+function kbReleaseAll() {
+  kbP.forEach(st => { clearTimeout(st.hold); clearInterval(st.rep); st.el.classList.remove('pressed','alt'); });
+  kbP.clear();
+}
+
+// ============================================================================
+// ОБРАБОТЧИКИ СОБЫТИЙ
+// ============================================================================
+function isEditable(el) {
+  if (!el || !(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+  if (el.tagName === 'INPUT') return !['checkbox','radio','file','button','submit','range','color'].includes((el.type || 'text').toLowerCase());
+  return false;
+}
+let tapS = null;
+document.addEventListener('pointerdown', e => {
+  const key = e.target.closest && e.target.closest('#kb [data-k]');
+  if (key) { e.preventDefault(); kbPress(e, key); return; }
+  if (e.target.closest && (e.target.closest('#kb') || e.target.closest('#slash'))) { e.preventDefault(); return; }
+  tapS = { x:e.clientX, y:e.clientY, t:Date.now(), id:e.pointerId };
+}, true);
+document.addEventListener('pointermove', e => {
+  const st = kbP.get(e.pointerId);
+  if (st) { const u = document.elementFromPoint(e.clientX, e.clientY); if (!u || u.closest('[data-k]') !== st.el) kbRelease(e, true); }
+  else if (tapS && tapS.id === e.pointerId && Math.hypot(e.clientX - tapS.x, e.clientY - tapS.y) > 10) tapS = null;
+}, true);
+document.addEventListener('pointerup', e => {
+  if (kbP.has(e.pointerId)) { kbRelease(e, false); return; }
+  if (tapS && tapS.id === e.pointerId && Date.now() - tapS.t < 700) S.tapAt = Date.now();
+  tapS = null;
+}, true);
+document.addEventListener('pointercancel', e => { kbRelease(e, true); tapS = null; }, true);
+document.addEventListener('lostpointercapture', e => kbRelease(e, true), true);
+document.addEventListener('touchend', e => { if (!e.touches.length) kbReleaseAll(); }, { passive:true });
+document.addEventListener('touchcancel', kbReleaseAll, { passive:true });
+window.addEventListener('blur', kbReleaseAll);
+document.addEventListener('visibilitychange', () => { if (document.hidden) kbReleaseAll(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#kb')) e.preventDefault(); });
+document.addEventListener('focusin', e => {
+  const t = e.target; if (!isEditable(t)) return;
+  t.setAttribute('inputmode', S.kbEnabled ? 'none' : 'text');
+  lastFocus.el = t; lastFocus.blockId = t.dataset.blockId || null; lastFocus.kind = t.dataset.f === 'block' ? 'block' : (t.dataset.f || 'generic');
+  if (S.kbEnabled && !S.kbOpen && Date.now() - (S.tapAt || 0) < 600) { S.kbOpen = true; renderKb(); }
+  if (S.kbEnabled && S.kbOpen) setTimeout(() => { ensureVisible(t); }, 40);
+}, true);
+document.addEventListener('focusout', e => {
+  if (e.target.dataset && e.target.dataset.f === 'block' && S.slash.open) setTimeout(() => { if (document.activeElement !== e.target) closeSlash(); }, 150);
+}, true);
+document.addEventListener('mouseup', e => setTimeout(() => { if (!(e.target.closest && e.target.closest('#fmt'))) checkSelection(e.target); }, 0));
+document.addEventListener('keyup', e => { if (e.shiftKey || e.key.startsWith('Arrow')) checkSelection(e.target); });
+document.addEventListener('mousedown', e => { if (e.target.closest && (e.target.closest('#fmt') || e.target.closest('#slash'))) e.preventDefault(); });
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) { e.preventDefault(); S.modal = 'search'; S.searchQ = ''; renderModal(); return; }
+  if (e.key === 'Escape') { if (S.slash.open) closeSlash(); else if (S.modal) { S.modal = null; renderModal(); } else if (S.peek) { S.peek = null; renderPeek(); } return; }
+  const t = e.target;
+  if (t.dataset && t.dataset.f === 'block') handleBlockKey(e, t);
+  else if (t.dataset && t.dataset.f === 'title' && e.key === 'Enter') { e.preventDefault(); const b0 = cur().blocks[0]; if (b0) { const x = findBlockEl(b0.id); if (x) x.focus(); } }
+  else if (t.dataset && t.dataset.f === 'qsearch' && e.key === 'Enter') { const first = $('#sres .res'); if (first) first.click(); }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target, f = t.dataset && t.dataset.f; if (!f) return;
+  const pg = cur();
+  switch (f) {
+    case 'title': if (/\n/.test(t.value)) t.value = t.value.replace(/\n+/g, ' '); pg.title = t.value; autosize(t); touch(pg); { const tb = document.querySelector('.ttl span'); if (tb) tb.textContent = t.value || 'Без названия'; } { const tt = document.querySelector('[data-tt="'+pg.id+'"]'); if (tt) tt.textContent = t.value || 'Без названия'; } break;
+    case 'block': onBlockInput(t.dataset.blockId, t.value, t.selectionStart, t); break;
+    case 'code': { const b = blockById(t.dataset.blockId); if (b) { b.content = t.value; touch(pg); autosize(t); } break; }
+    case 'details': { const b = blockById(t.dataset.bid); if (b) { b.details = t.value; touch(pg); autosize(t); } break; }
+    case 'lang': { const b = blockById(t.dataset.bid); if (b) { b.language = t.value; touch(pg); } break; }
+    case 'cell': { const b = blockById(t.dataset.bid); if (b && b.rows) { b.rows[+t.dataset.r][+t.dataset.c] = t.value; touch(pg); } break; }
+    case 'stampOfficer': pg.stamp.officer = t.value; touch(pg); break;
+    case 'stampDate': pg.stamp.date = t.value; touch(pg); break;
+    case 'prop': pg.props[t.dataset.k] = t.value; touch(pg); break;
+    case 'tplname': { const x = S.tpls.find(q => q.id === t.dataset.id); if (x) { x.name = t.value; scheduleSave(); } break; }
+    case 'stcol': { const x = STATUSES[+t.dataset.i]; if (x) { x.color = t.value; scheduleSave(); const sp = document.querySelector('.stamp'); if (sp && pg.stamp && pg.stamp.label === x.id) sp.style.color = x.color; } break; }
+    case 'stname': { const x = STATUSES[+t.dataset.i]; if (x) { const old = t.dataset.old; x.id = t.value || 'Статус'; Object.values(S.pages).forEach(q => { if (q.stamp && q.stamp.label === old) q.stamp.label = x.id; }); t.dataset.old = x.id; scheduleSave(); } break; }
+    case 'pl': { const r = propsList(pg).find(x => x.id === t.dataset.pid); if (r) { r.label = t.value; touch(pg); } break; }
+    case 'pv': { const r = propsList(pg).find(x => x.id === t.dataset.pid); if (r) { r.value = t.value; touch(pg); } break; }
+    case 'dbq': dbUi(t.dataset.bid).query = t.value; renderDb(t.dataset.bid, true); break;
+    case 'dbst': dbUi(t.dataset.bid).status = t.value; renderDb(t.dataset.bid, true); break;
+    case 'dbname': updateRec(t.dataset.id, { name:t.value }, false); if (S.peek === t.dataset.id) { const pk = $('#peekHost [data-k="name"]'); if (pk) pk.value = t.value; } break;
+    case 'qsearch': S.searchQ = t.value; { const r = $('#sres'); if (r) r.innerHTML = searchResultsHTML(); } break;
+    case 'peek': {
+      const k = t.dataset.k, id = S.peek; let v = t.value; if (k === 'divergence') v = parseFloat(v) || 0;
+      updateRec(id, { [k]: v }, k !== 'name' && k !== 'notes');
+      if (k === 'divergence') { const d = $('#pkdv'); if (d) d.textContent = v + '%'; const bar = $('#pkbar'); if (bar) { bar.style.width = Math.min(100, v) + '%'; bar.className = v >= 100 ? 'r' : ''; } }
+      if (k === 'variantCode') { const h = $('#peekHost h3 span'); if (h) h.textContent = v; }
+      if (k === 'name' || k === 'notes') refreshAllDbSafe();
+      break; }
+  }
+});
+function refreshAllDbSafe() { $$('[data-db]').forEach(h => { if (!h.contains(document.activeElement)) renderDb(h.dataset.db, true); }); }
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'imp') {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+        if (d.pages) { S.pages = d.pages; const f = Object.values(d.pages).find(p => !p.trash); if (f) S.activeId = f.id; }
+        if (d.pageCounter) S.counter = d.pageCounter;
+        if (Array.isArray(d.dbRecords)) S.db = d.dbRecords;
+        if (Array.isArray(d.auditLog)) S.log = d.auditLog;
+        if (Array.isArray(d.userTemplates)) S.tpls = d.userTemplates;
+        S.modal = null; S.view = 'page'; renderModal(); render({ resetScroll:true }); toast('Данные импортированы');
+      } catch { toast('Ошибка формата файла JSON'); }
+    };
+    rd.readAsText(file); e.target.value = '';
+  }
+});
+
+// ---- клики
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id, v = el.dataset.v, bid = el.dataset.bid;
+  if (a === 'close-modal-bg') { if (e.target !== el) return; S.modal = null; renderModal(); return; }
+  if (S.modal === 'menu' && ['dark','kb-toggle','form','nav-view','save-tpl'].includes(a)) { S.modal = null; renderModal(); }
+  if (S.kbOpen && ['nav-page','nav-view','toggle-side','new-page','form','tpl'].includes(a)) { S.kbOpen = false; renderKb(); }
+  switch (a) {
+    case 'undo': undo(-1); break;
+    case 'redo': undo(1); break;
+    case 'toggle-side': if (S.form === 'tempad') S.drawer = !S.drawer; else S.sidebar = !S.sidebar; applyChrome(); break;
+    case 'close-drawer': S.drawer = false; applyChrome(); break;
+    case 'dark': S.dark = !S.dark; render(); renderKb(); break;
+    case 'form': S.form = S.form === 'tempad' ? 'terminal' : 'tempad'; S.drawer = false; render(); break;
+    case 'kb-toggle': S.kbEnabled = !S.kbEnabled; if (!S.kbEnabled) S.kbOpen = false; renderTop(); renderKb(); toast(S.kbEnabled ? 'Встроенная клавиатура' : 'Системная клавиатура'); break;
+    case 'nav-view': go(v); break;
+    case 'nav-page': if (S.modal) { S.modal = null; renderModal(); } if (S.peek) { S.peek = null; renderPeek(); } go('page', id); break;
+    case 'new-page': createPage({ parent:id || null }); break;
+    case 'toggle-open': e.stopPropagation(); if (S.pages[id]) { S.pages[id].open = !S.pages[id].open; renderSide(); scheduleSave(); } break;
+    case 'trash-page': e.stopPropagation(); trashPage(id); break;
+    case 'restore': restorePage(id); break;
+    case 'del-forever': deleteForever(id); break;
+    case 'empty-trash': trashPages().forEach(p => delete S.pages[p.id]); toast('Корзина очищена'); render(); break;
+    case 'modal': S.modal = v; S.searchQ = ''; S.drawer = false; applyChrome(); renderModal(); break;
+    case 'close-modal': S.modal = null; renderModal(); break;
+    case 'tpl': { const t = TEMPLATES.find(x => x.id === id) || S.tpls.find(x => x.id === id); if (t) createPage({ title:t.ttl !== undefined ? t.ttl : t.name, icon:t.icon, cover:t.cover, stampLabel:t.stamp, blocks:t.blocks, hide:t.hide, pl:t.pl }); break; }
+    case 'save-tpl': { if (!activePages().length) { toast('Нет страницы для шаблона'); break; } const pg = cur(); S.tpls.push({ id:'u-'+rid(), name:ptitle(pg), ttl:pg.title || '', desc:'Мой шаблон · блоков: '+pg.blocks.length, icon:pg.icon, cover:pg.cover, stamp:pg.stamp && pg.stamp.label, hide:clone(pg.hide || {}), pl:clone(propsList(pg)), blocks:clone(pg.blocks.filter(x => x.type !== 'pg')) }); scheduleSave(); toast('Шаблон сохранён: «'+ptitle(pg)+'»'); if (S.modal === 'templates') renderModal(); break; }
+    case 'tpl-del': S.tpls = S.tpls.filter(x => x.id !== id); scheduleSave(); renderModal(); break;
+    case 'icon-picker': S.iconPicker = !S.iconPicker; S.coverPicker = false; render(); break;
+    case 'set-icon': cur().icon = v; touch(cur()); S.iconPicker = false; render(); break;
+    case 'cover-picker': S.coverPicker = !S.coverPicker; S.iconPicker = false; render(); break;
+    case 'set-cover': cur().cover = v; touch(cur()); S.coverPicker = false; render(); break;
+    case 'set-stamp': cur().stamp.label = v; touch(cur()); render(); break;
+    case 'status-edit': S.statusEdit = !S.statusEdit; render(); break;
+    case 'status-add': STATUSES.push({ id:'Статус '+(STATUSES.length+1), color:'#8A8272' }); scheduleSave(); render(); break;
+    case 'status-del': if (STATUSES.length > 1) { STATUSES.splice(+v, 1); scheduleSave(); render(); } break;
+    case 'new-kind': createPage({ kind:v, title:v === 'box' ? 'Новая коробка' : 'Новая папка', icon:v === 'box' ? 'box' : 'folder', parent:id || null }); break;
+    case 'props-toggle': S.propsOpen = !S.propsOpen; render(); break;
+    case 'fav': cur().fav = !cur().fav; touch(cur()); render(); break;
+    case 'dup': duplicatePage(cur()); break;
+    case 'add-block': S.addAfter = id; S.modal = 'blocks'; renderModal(); break;
+    case 'add-end': { const pg = cur(), last = pg.blocks[pg.blocks.length-1]; S.addAfter = last ? last.id : null; S.modal = 'blocks'; renderModal(); break; }
+    case 'pick-block': { const af = S.addAfter; S.modal = null; renderModal(); insertBlockAfter(af, v); break; }
+    case 'move-block': { const pg = cur(), i = pg.blocks.findIndex(x => x.id === id), j = i + (v === 'up' ? -1 : 1); if (i >= 0 && j >= 0 && j < pg.blocks.length) { [pg.blocks[i], pg.blocks[j]] = [pg.blocks[j], pg.blocks[i]]; touch(pg); S.selId = id; render(); } break; }
+    case 'el-hide': { const pg = cur(); pg.hide = pg.hide || {}; pg.hide[v] = true; if (v === 'icon') S.iconPicker = false; touch(pg); render(); break; }
+    case 'el-show': { const pg = cur(); pg.hide = pg.hide || {}; pg.hide[v] = false; if (v === 'props') S.propsOpen = true; touch(pg); render(); break; }
+    case 'prop-add': { const pg = cur(); propsList(pg).push({ id:'p-'+rid(), label:'Свойство', value:'' }); S.propsOpen = true; touch(pg); render(); break; }
+    case 'prop-del': { const pg = cur(); pg.pl = propsList(pg).filter(x => x.id !== id); touch(pg); render(); break; }
+    case 'del-block': removeBlock(id); break;
+    case 'todo': { const b = blockById(id); if (b) { b.checked = !b.checked; touch(cur()); render(); } break; }
+    case 'toggle': S.toggles[id] = !S.toggles[id]; render(); break;
+    case 'copy': { const b = blockById(id); if (b) { try { navigator.clipboard && navigator.clipboard.writeText(b.content || ''); } catch {} el.innerHTML = I('check',14)+'Скопировано'; setTimeout(() => { if (document.contains(el)) el.innerHTML = I('copy',14)+'Копировать'; }, 1500); } break; }
+    case 'tbl': { const b = blockById(id); if (!b || !b.rows) break; const cols = b.rows[0].length;
+      if (v === 'addrow') b.rows.push(Array(cols).fill(''));
+      else if (v === 'addcol') b.rows.forEach((r, i) => r.push(i === 0 ? 'Столбец' : ''));
+      else if (v === 'delrow' && b.rows.length > 1) b.rows.pop();
+      else if (v === 'delcol' && cols > 1) b.rows.forEach(r => r.pop());
+      touch(cur()); render(); break; }
+    case 'slash-pick': if (Date.now() - (S.slash.t0 || 0) < 400) break; if (S.slash.id) convertBlock(S.slash.id, v); break;
+    case 'fmt': applyFmt(v); break;
+    case 'db-view': dbUi(bid).view = v; renderDb(bid); break;
+    case 'db-sort': { const ui = dbUi(bid); if (ui.sf === v) ui.asc = !ui.asc; else { ui.sf = v; ui.asc = v === 'code'; } renderDb(bid, true); break; }
+    case 'db-cycle': { const r = S.db.find(x => x.id === id); if (r) { const i = DB_STATUSES.findIndex(s => s.id === r.status); updateRec(id, { status:DB_STATUSES[(i+1) % DB_STATUSES.length].id }); if (S.peek === id) renderPeek(); } break; }
+    case 'db-open': if (S.modal) { S.modal = null; renderModal(); } S.peek = id; renderPeek(); break;
+    case 'db-add': addRec(v); break;
+    case 'peek-close': S.peek = null; renderPeek(); break;
+    case 'rec-del': S.db = S.db.filter(r => r.id !== id); S.peek = null; renderPeek(); refreshAllDb(); scheduleSave(); toast('Задача удалена'); break;
+    case 'log-ok': { const l = S.log.find(x => x.id === id); if (l) l.status = 'ПРИНЯТО'; render(); break; }
+    case 'log-all': S.log.forEach(l => l.status = 'ПРИНЯТО'); render(); break;
+    case 'log-clear': S.log = []; render(); break;
+    case 'export-md': download('page_'+pad4(cur().num)+'.md', mdText(), 'text/markdown'); toast('Файл .md сохранён'); break;
+    case 'copy-md': try { navigator.clipboard.writeText(mdText()); toast('Markdown скопирован'); } catch { toast('Не удалось скопировать'); } break;
+    case 'export-json': localStorage.setItem(K+'_LASTBK', String(Date.now())); download('notes_archive_'+new Date().toISOString().slice(0,10)+'.json', JSON.stringify({ system:'NOTES_APP', exportedAt:new Date().toISOString(), pages:S.pages, pageCounter:S.counter, dbRecords:S.db, auditLog:S.log, userTemplates:S.tpls }, null, 2), 'application/json'); toast('Архив сохранён (.json)'); break;
+    case 'import-json': { const i = $('#imp'); if (i) i.click(); break; }
+  }
+});
+
+// ---- drag & drop (блоки + карточки доски)
+let dragBlock = null, dragCard = null;
+document.addEventListener('dragstart', e => {
+  const card = e.target.closest && e.target.closest('[data-card]'), grip = e.target.closest && e.target.closest('[data-grip]');
+  if (card) { dragCard = card.dataset.card; e.dataTransfer.setData('text/card-id', dragCard); e.dataTransfer.effectAllowed = 'move'; }
+  else if (grip) { dragBlock = grip.dataset.grip; e.dataTransfer.setData('text/blk', dragBlock); e.dataTransfer.effectAllowed = 'move';
+    const row = grip.closest('.blk'); if (row) { try { e.dataTransfer.setDragImage(row, 0, 0); } catch {} row.classList.add('drag'); } }
+});
+document.addEventListener('dragover', e => {
+  if (dragCard) { const col = e.target.closest('[data-col]'); if (col) { e.preventDefault(); $$('.col.ov').forEach(c => c !== col && c.classList.remove('ov')); col.classList.add('ov'); } }
+  else if (dragBlock) { const row = e.target.closest('.blk'); if (row) { e.preventDefault(); $$('.blk.over').forEach(c => c !== row && c.classList.remove('over')); if (row.dataset.bid !== dragBlock) row.classList.add('over'); } }
+});
+document.addEventListener('drop', e => {
+  if (dragCard) { const col = e.target.closest('[data-col]'); if (col) { e.preventDefault(); const cid = e.dataTransfer.getData('text/card-id') || dragCard; if (cid) { updateRec(cid, { status:col.dataset.col }); if (S.peek === cid) renderPeek(); } } }
+  else if (dragBlock) { const row = e.target.closest('.blk'); if (row) { e.preventDefault(); reorderBlocks(e.dataTransfer.getData('text/blk') || dragBlock, row.dataset.bid); } }
+  dragCard = null; dragBlock = null;
+});
+document.addEventListener('dragend', () => { dragCard = null; dragBlock = null; $$('.col.ov,.blk.over,.blk.drag').forEach(c => c.classList.remove('ov','over','drag')); });
+
+function selBlk(id) {
+  S.selId = id || null; $$('.blk.sel').forEach(x => x.classList.remove('sel'));
+  if (id) { const x = document.querySelector('.blk[data-bid="'+id+'"]'); if (x) x.classList.add('sel'); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.blk');
+  if (!b) { if (e.target.closest && e.target.closest('#main') && !e.target.closest('[data-act]')) selBlk(null); return; }
+  if (!e.target.closest('[data-act="del-block"]')) selBlk(b.dataset.bid);
+}, true);
+document.addEventListener('focusin', e => { const b = e.target.closest && e.target.closest('.blk'); if (b) selBlk(b.dataset.bid); });
+window.addEventListener('resize', () => { if (S.slash.open) renderSlash(); });
+$('#main').addEventListener('scroll', () => { if (S.slash.open && Date.now() - (S.slash.t0 || 0) > 600) closeSlash(); hideFmt(); }, { passive:true });
+
+// ============================================================================
+// СТАРТ
+// ============================================================================
+
+render({ resetScroll:true });
+})();
+
+// ---- приложение: офлайн, постоянное хранилище, напоминание о копии
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+setTimeout(() => {
+  const last = Number(localStorage.getItem(K+'_LASTBK')) || 0, first = Number(localStorage.getItem(K+'_FIRST')) || 0;
+  if (!first) localStorage.setItem(K+'_FIRST', String(Date.now()));
+  else if (Date.now() - Math.max(last, first) > 7*864e5) toast('Давно не было резервной копии: «⋯» → Резервная копия');
+}, 2500);
+</script>
+</body>
+</html>
